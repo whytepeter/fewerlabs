@@ -4,37 +4,36 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="google-adsense-account" content="ca-pub-5062449177712476" />
-  <title>Fewer Labs: open-source tools and small games</title>
-  <meta name="description" content="Fewer Labs is a small studio making open-source tools (Helpwren, Docent, v-tour-guide, r-tour-guide, Edi) and quick games for phone and desktop (Draw Am, Street Clash, Deep Dive, Ripple)." />
+  <title>Fewer Labs: browser games and open-source tools</title>
+  <meta name="description" content="Fewer Labs is a small independent studio making browser games (Maskbound, Air Riot, Draw Am, Street Clash, Deep Dive, Ripple) and open-source tools (Helpwren, Docent, v-tour-guide, r-tour-guide, Edi)." />
   <link rel="canonical" href="https://fewerlabs.dev/" />
   <meta name="robots" content="index, follow" />
-  <meta name="theme-color" content="#08090c" />
-  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#2c68ee" />
+  <meta name="color-scheme" content="light" />
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Fewer Labs" />
   <meta property="og:url" content="https://fewerlabs.dev/" />
-  <meta property="og:title" content="Fewer Labs: open-source tools and small games" />
-  <meta property="og:description" content="Fewer things, made well. Open-source developer tools and quick games you can play on any phone or desktop." />
+  <meta property="og:title" content="Fewer Labs: browser games and open-source tools" />
+  <meta property="og:description" content="Fewer things, made well. Browser games and open-source tools from a small independent studio." />
   <meta property="og:image" content="https://fewerlabs.dev/og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Fewer Labs logo with the line: Fewer things, made well." />
+  <meta property="og:image:alt" content="The Fewer Labs mark built from six blue cabinets, each holding an object from one of the studio’s games." />
   <meta property="og:locale" content="en_US" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Fewer Labs: open-source tools and small games" />
-  <meta name="twitter:description" content="Fewer things, made well. Open-source developer tools and quick games you can play on any phone or desktop." />
+  <meta name="twitter:title" content="Fewer Labs: browser games and open-source tools" />
+  <meta name="twitter:description" content="Fewer things, made well. Browser games and open-source tools from a small independent studio." />
   <meta name="twitter:image" content="https://fewerlabs.dev/og.png" />
 
   <link rel="icon" href="fewerlabs-mark.svg" type="image/svg+xml" />
   <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="manifest" href="site.webmanifest" />
-
-  <!-- Space Grotesk: geometric, distinctive, game-studio feel -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="site.css" />
+  <script type="module" src="assets/js/site.js"></script>
 
   <script type="application/ld+json">
   {
@@ -49,6 +48,8 @@
         "sameAs": ["https://github.com/whytepeter"]
       },
       { "@type": "WebSite", "@id": "https://fewerlabs.dev/#site", "url": "https://fewerlabs.dev/", "name": "Fewer Labs", "publisher": { "@id": "https://fewerlabs.dev/#org" } },
+      { "@type": "VideoGame", "name": "Maskbound", "url": "https://opengame.io/g/m44ptdarj9", "description": "A 3D fighting game where every fighter wears a living spirit mask that holds one element.", "genre": "Fighting", "gamePlatform": "Web browser", "publisher": { "@id": "https://fewerlabs.dev/#org" } },
+      { "@type": "VideoGame", "name": "Air Riot", "url": "https://opengame.io/g/hv7xgk8bdp", "description": "Race eleven junkyard aircraft across three courses while rockets fly.", "genre": "Racing", "gamePlatform": "Web browser", "publisher": { "@id": "https://fewerlabs.dev/#org" } },
       { "@type": "VideoGame", "name": "Draw Am", "url": "https://www.drawam.app", "description": "A multiplayer draw-and-guess game for friend groups.", "gamePlatform": ["Web browser", "Mobile"], "publisher": { "@id": "https://fewerlabs.dev/#org" } },
       { "@type": "VideoGame", "name": "Street Clash", "url": "https://streetclash.fewerlabs.dev", "description": "Jetpack gunfights on Lagos streets and Bayelsa creeks.", "gamePlatform": ["Web browser", "Mobile"], "publisher": { "@id": "https://fewerlabs.dev/#org" } },
       { "@type": "VideoGame", "name": "Deep Dive", "url": "https://deepdive.fewerlabs.dev", "description": "Dive a darkening trench with one button.", "gamePlatform": ["Web browser", "Mobile"], "publisher": { "@id": "https://fewerlabs.dev/#org" } },
@@ -61,459 +62,164 @@
     ]
   }
   </script>
-  <script>document.documentElement.classList.add('js');</script>
-  <style>
-    :root {
-      --bg: #08090c;
-      --bg-elevated: #0d0f14;
-      --shell: rgba(255, 255, 255, .03);
-      --core: #0f1116;
-      --hair: rgba(255, 255, 255, .07);
-      --hair-2: rgba(255, 255, 255, .12);
-      --text: #f2f4f8;
-      --muted: #8d95a5;
-      --faint: #6b7280;
-      --accent: #4d8dff;
-      --accent-soft: rgba(77, 141, 255, .12);
-      --green: #34d399;
-      --green-soft: rgba(52, 211, 153, .12);
-      --amber: #fbbf24;
-      --amber-soft: rgba(251, 191, 36, .12);
-      --ease: cubic-bezier(.32, .72, 0, 1);
-      --sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
-      --mono: 'JetBrains Mono', ui-monospace, monospace;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { background: var(--bg); color-scheme: dark; scroll-behavior: smooth; }
-    body {
-      background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans);
-      -webkit-font-smoothing: antialiased; overflow-x: hidden; min-height: 100dvh;
-    }
-    a { color: inherit; text-decoration: none; }
-    img { display: block; max-width: 100%; }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 12px; }
-    .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-
-    /* ─── Nav ─── */
-    nav {
-      position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 10;
-      display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 16px;
-      border-radius: 999px; background: rgba(15, 17, 22, .72); box-shadow: inset 0 0 0 1px var(--hair-2);
-      backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
-      width: max-content; max-width: calc(100% - 32px);
-    }
-    nav .logo img { height: 20px; width: auto; }
-    nav .links { display: flex; gap: 2px; margin-left: 20px; }
-    nav .links a { font-size: 14px; color: var(--muted); padding: 8px 12px; border-radius: 999px; transition: color .3s var(--ease), background .3s var(--ease); }
-    nav .links a:hover { color: var(--text); background: rgba(255, 255, 255, .06); }
-
-    /* ─── Buttons ─── */
-    .btn {
-      display: inline-flex; align-items: center; gap: 12px; padding: 6px 6px 6px 20px;
-      border-radius: 999px; font-size: 15px; font-weight: 500; white-space: nowrap;
-      transition: transform .5s var(--ease), background .5s var(--ease);
-    }
-    .btn:active { transform: scale(.98); }
-    .btn i { width: 32px; height: 32px; border-radius: 999px; display: grid; place-items: center; transition: transform .5s var(--ease); }
-    .btn i svg { width: 14px; height: 14px; }
-    .btn:hover i { transform: translate(2px, -1px) scale(1.05); }
-    .btn-primary { background: var(--text); color: var(--bg); }
-    .btn-primary i { background: var(--bg); color: var(--text); }
-    .btn-ghost { box-shadow: inset 0 0 0 1px var(--hair-2); color: var(--text); }
-    .btn-ghost i { background: rgba(255, 255, 255, .08); }
-    .btn-ghost:hover { background: rgba(255, 255, 255, .04); }
-    nav .btn { font-size: 14px; padding: 4px 4px 4px 14px; gap: 8px; margin-left: 8px; }
-    nav .btn i { width: 28px; height: 28px; }
-
-    /* ─── Eyebrow ─── */
-    .eyebrow {
-      display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 10px; border-radius: 999px;
-      font: 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
-      box-shadow: inset 0 0 0 1px var(--hair-2); background: var(--shell);
-    }
-    .eyebrow b { width: 6px; height: 6px; border-radius: 2px; background: var(--accent); }
-
-    /* ─── Hero with canvas ─── */
-    .hero-wrap { position: relative; overflow: hidden; }
-    #hero-canvas {
-      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0;
-    }
-    .hero { position: relative; z-index: 1; padding: 180px 0 120px; text-align: center; }
-    .hero h1 {
-      margin-top: 28px; font-weight: 700; letter-spacing: -.05em; line-height: .92;
-      font-size: clamp(52px, 10vw, 120px); max-width: 14ch; margin-left: auto; margin-right: auto;
-    }
-    .hero h1 span { color: var(--faint); }
-    .hero .sub {
-      margin-top: 32px; font-size: clamp(17px, 2vw, 20px); font-weight: 300;
-      color: var(--muted); max-width: 52ch; margin-left: auto; margin-right: auto; line-height: 1.55;
-    }
-    .hero .cta { margin-top: 44px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-
-    /* ─── Statement ─── */
-    .statement {
-      padding: 80px 0 100px; text-align: center;
-      border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair);
-    }
-    .statement h2 {
-      font-size: clamp(28px, 5vw, 52px); font-weight: 500; letter-spacing: -.04em;
-      line-height: 1.15; max-width: 22ch; margin: 0 auto;
-    }
-    .statement h2 em { font-style: normal; color: var(--accent); }
-    .statement p {
-      margin-top: 24px; font-size: 18px; color: var(--muted); max-width: 52ch;
-      margin-left: auto; margin-right: auto; line-height: 1.65; font-weight: 300;
-    }
-
-    /* ─── Sections ─── */
-    section { padding: 80px 0 100px; }
-    .sec-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 40px; }
-    .sec-head h2 { margin-top: 16px; font-size: clamp(28px, 4vw, 44px); font-weight: 600; letter-spacing: -.035em; line-height: 1.05; }
-    .sec-head .more { font-size: 14px; color: var(--muted); transition: color .3s var(--ease); white-space: nowrap; }
-    .sec-head .more:hover { color: var(--text); }
-
-    /* ─── Game Cards (3D tilt) ─── */
-    .games-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .game-card {
-      display: block; border-radius: 24px; overflow: hidden; background: var(--core);
-      box-shadow: inset 0 0 0 1px var(--hair);
-      transition: box-shadow .7s var(--ease);
-      transform-style: preserve-3d; perspective: 800px; will-change: transform;
-    }
-    .game-card .card-inner {
-      transition: transform .5s var(--ease);
-      transform-style: preserve-3d;
-    }
-    .game-card:hover { box-shadow: inset 0 0 0 1px var(--hair-2), 0 20px 60px -12px rgba(77, 141, 255, .12); }
-    .game-card.featured { grid-column: 1 / -1; }
-    .game-card.featured .card-inner { display: grid; grid-template-columns: 1.4fr 1fr; }
-    .game-card .art { position: relative; overflow: hidden; aspect-ratio: 16 / 10; }
-    .game-card.featured .art { aspect-ratio: auto; min-height: 320px; }
-    .game-card .art img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
-    .game-card:hover .art img { transform: scale(1.04); }
-    .game-card .info { padding: 28px; display: flex; flex-direction: column; justify-content: center; }
-    .game-card .badge {
-      display: inline-flex; align-items: center; gap: 6px; width: fit-content;
-      padding: 4px 10px; border-radius: 999px; font: 10px/1 var(--mono);
-      letter-spacing: .12em; text-transform: uppercase; margin-bottom: 16px;
-    }
-    .badge-live { background: var(--green-soft); color: var(--green); }
-    .badge-live::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
-    .badge-soon { background: var(--amber-soft); color: var(--amber); }
-    .badge-soon::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
-    .game-card h3 { font-size: 28px; font-weight: 700; letter-spacing: -.03em; }
-    .game-card.featured h3 { font-size: 36px; }
-    .game-card .desc { margin-top: 8px; font-size: 16px; color: var(--muted); line-height: 1.55; font-weight: 300; max-width: 36ch; }
-    .game-card .tags { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
-    .game-card .tag {
-      padding: 4px 10px; border-radius: 999px; font: 11px/1 var(--mono);
-      color: var(--faint); box-shadow: inset 0 0 0 1px var(--hair-2); letter-spacing: .02em;
-    }
-    .game-card .play-row { display: flex; align-items: center; gap: 16px; margin-top: 24px; }
-    .play-btn {
-      display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px 10px 16px;
-      border-radius: 999px; font-size: 14px; font-weight: 600; background: var(--text); color: var(--bg);
-      transition: transform .4s var(--ease);
-    }
-    .play-btn:hover { transform: scale(1.03); }
-    .play-btn svg { width: 16px; height: 16px; }
-    .game-card .url { font: 12px/1 var(--mono); color: var(--faint); }
-
-    .game-card:not(.featured) .info { padding: 20px 22px 22px; }
-    .game-card:not(.featured) h3 { font-size: 22px; }
-    .game-card:not(.featured) .badge { margin-bottom: 12px; }
-    .game-card:not(.featured) .play-row { margin-top: 16px; }
-
-    /* ─── Philosophy ─── */
-    .philosophy { padding: 100px 0; border-top: 1px solid var(--hair); }
-    .philosophy .head { text-align: center; margin-bottom: 64px; }
-    .philosophy .head h2 {
-      font-size: clamp(28px, 5vw, 48px); font-weight: 600; letter-spacing: -.04em; line-height: 1.1;
-    }
-    .philosophy .head p { margin-top: 16px; font-size: 18px; color: var(--muted); font-weight: 300; }
-    .rules { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; counter-reset: rule; }
-    .rule {
-      counter-increment: rule; padding: 40px 36px; background: var(--core);
-      border-radius: 20px; position: relative;
-    }
-    .rule::before {
-      content: counter(rule, decimal-leading-zero);
-      font: 12px/1 var(--mono); color: var(--accent); letter-spacing: .08em;
-    }
-    .rule h3 { margin-top: 16px; font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
-    .rule p { margin-top: 10px; font-size: 15px; color: var(--muted); line-height: 1.6; font-weight: 300; }
-
-    /* ─── Tool cards (bento) ─── */
-    .bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
-    .card {
-      display: block; padding: 6px; border-radius: 28px; background: var(--shell); box-shadow: inset 0 0 0 1px var(--hair);
-      transition: transform .7s var(--ease), box-shadow .7s var(--ease);
-    }
-    .card:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px var(--hair-2); }
-    .core {
-      height: 100%; border-radius: 22px; background: var(--core); overflow: hidden;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); display: flex; flex-direction: column;
-    }
-    .meta { padding: 20px 22px 22px; display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-top: auto; }
-    .meta h3 { font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
-    .meta p { margin-top: 4px; font-size: 15px; font-weight: 300; color: var(--muted); }
-    .meta .go {
-      flex: none; width: 36px; height: 36px; border-radius: 999px; display: grid; place-items: center;
-      background: rgba(255, 255, 255, .06); transition: transform .5s var(--ease), background .5s var(--ease);
-    }
-    .meta .go svg { width: 14px; height: 14px; }
-    .card:hover .go { transform: translate(2px, -2px); background: var(--text); color: var(--bg); }
-    .url { font: 12px/1 var(--mono); color: var(--faint); margin-top: 12px; }
-    .span-8 { grid-column: span 8; grid-row: span 2; }
-    .span-4 { grid-column: span 4; }
-    .span-6 { grid-column: span 6; }
-    .span-12 { grid-column: 1 / -1; }
-
-    .tool .core { padding: 28px; min-height: 240px; justify-content: space-between; }
-    .tool .meta { padding: 0; }
-    .tool .label { display: flex; align-items: center; gap: 10px; font: 12px/1 var(--mono); color: var(--faint); letter-spacing: .04em; }
-    .tool .status { padding: 4px 9px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--hair-2); color: var(--muted); }
-    .tool .status.live { color: var(--green); box-shadow: inset 0 0 0 1px rgba(52, 211, 153, .25); }
-    .tool .line { font-size: clamp(20px, 2.4vw, 28px); font-weight: 400; letter-spacing: -.03em; line-height: 1.25; max-width: 28ch; margin: 28px 0; }
-    .tool .line.small { font-size: 18px; color: var(--muted); }
-    .tool.feature { grid-row: span 2; }
-    .tool.wide .core { min-height: 0; gap: 24px; }
-
-    /* ─── Footer ─── */
-    footer { padding: 80px 0 48px; border-top: 1px solid var(--hair); }
-    footer .top { display: flex; justify-content: space-between; align-items: start; gap: 40px; flex-wrap: wrap; margin-bottom: 48px; }
-    footer .brand img { height: 20px; width: auto; }
-    footer .brand p { margin-top: 12px; font-size: 14px; color: var(--faint); max-width: 28ch; line-height: 1.5; }
-    footer .col-group { display: flex; gap: 64px; }
-    footer .col h4 { font: 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--faint); margin-bottom: 16px; }
-    footer .col a { display: block; font-size: 14px; color: var(--muted); padding: 4px 0; transition: color .3s var(--ease); }
-    footer .col a:hover { color: var(--text); }
-    footer .bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 32px; border-top: 1px solid var(--hair); }
-    footer small { font: 12px/1 var(--mono); color: var(--faint); }
-    footer .socials { display: flex; gap: 16px; }
-    footer .socials a { color: var(--faint); transition: color .3s var(--ease); }
-    footer .socials a:hover { color: var(--text); }
-    footer .socials svg { width: 18px; height: 18px; }
-
-    /* ─── Reveal animation ─── */
-    .js .reveal { opacity: 0; transform: translateY(28px); filter: blur(6px); transition: opacity 1s var(--ease), transform 1s var(--ease), filter 1s var(--ease); }
-    .js .reveal.in { opacity: 1; transform: none; filter: none; }
-    .d1 { transition-delay: .08s; } .d2 { transition-delay: .16s; } .d3 { transition-delay: .24s; } .d4 { transition-delay: .32s; }
-
-    /* ─── Responsive ─── */
-    @media (max-width: 860px) {
-      nav .links { display: none; }
-      .hero { padding: 140px 0 80px; }
-      .games-grid { grid-template-columns: 1fr; gap: 12px; }
-      .game-card.featured .card-inner { grid-template-columns: 1fr; }
-      .game-card.featured .art { aspect-ratio: 16 / 10; min-height: 0; }
-      .bento { grid-template-columns: 1fr; gap: 12px; }
-      .span-8, .span-4, .span-6, .span-12, .tool.feature { grid-column: auto; grid-row: auto; }
-      .rules { grid-template-columns: 1fr; }
-      .sec-head { flex-direction: column; align-items: start; gap: 12px; }
-      section { padding: 60px 0 80px; }
-      .philosophy { padding: 60px 0 80px; }
-      .statement { padding: 60px 0 80px; }
-      footer .top { flex-direction: column; }
-      footer .col-group { gap: 40px; }
-    }
-    @media (max-width: 480px) {
-      .wrap { padding: 0 16px; }
-      footer .col-group { flex-wrap: wrap; gap: 32px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .js .reveal { opacity: 1; transform: none; filter: none; transition: none; }
-      .card, .card:hover, .game-card, .game-card:hover, .game-card .art img, .game-card:hover .art img { transition: none; transform: none; }
-      #hero-canvas { display: none; }
-    }
-  </style>
 </head>
 <body>
+  <a class="skip" href="#games">Skip to the games</a>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 377 88"> <g fill="currentColor"> <rect x="0" y="0" width="26" height="26" rx="6"/> <rect x="31" y="0" width="26" height="26" rx="6"/> <rect x="62" y="0" width="26" height="26" rx="6"/> <rect x="0" y="31" width="26" height="26" rx="6"/> <rect x="31" y="31" width="26" height="26" rx="6"/> <rect x="0" y="62" width="26" height="26" rx="6"/> </g> <g transform="translate(116.41 66.53)"> <path fill="currentColor" d="M21.97 -32.75V-26.04H0.59V-32.75ZM6.36 0V-35.27Q6.36 -38.76 7.75 -41.07Q9.14 -43.39 11.54 -44.55Q13.95 -45.7 16.99 -45.7Q19.07 -45.7 20.79 -45.37Q22.5 -45.03 23.29 -44.79L21.71 -38.17Q21.15 -38.32 20.41 -38.47Q19.66 -38.61 18.78 -38.61Q16.79 -38.61 15.95 -37.66Q15.12 -36.71 15.12 -34.98V0ZM38.43 0.64Q33.42 0.64 29.79 -1.41Q26.16 -3.46 24.21 -7.24Q22.26 -11.02 22.26 -16.2Q22.26 -21.27 24.19 -25.08Q26.13 -28.89 29.67 -31.03Q33.22 -33.16 37.99 -33.16Q41.22 -33.16 44 -32.14Q46.78 -31.11 48.89 -29.05Q51 -26.98 52.19 -23.88Q53.37 -20.77 53.37 -16.55V-14.09H25.86V-19.6H49.07L44.97 -18.13Q44.97 -20.68 44.19 -22.57Q43.41 -24.46 41.88 -25.5Q40.34 -26.54 38.05 -26.54Q35.8 -26.54 34.2 -25.49Q32.6 -24.43 31.78 -22.63Q30.96 -20.83 30.96 -18.52V-14.62Q30.96 -11.78 31.91 -9.84Q32.87 -7.91 34.58 -6.94Q36.29 -5.98 38.58 -5.98Q40.13 -5.98 41.39 -6.42Q42.65 -6.86 43.55 -7.72Q44.44 -8.58 44.91 -9.84L52.88 -8.35Q52.09 -5.65 50.12 -3.62Q48.16 -1.58 45.22 -0.47Q42.27 0.64 38.43 0.64ZM62.69 0 53.02 -32.75H62.25L65.09 -20.65Q65.82 -17.4 66.67 -13.58Q67.52 -9.76 68.22 -5.13H67.23Q67.99 -9.64 68.9 -13.48Q69.81 -17.31 70.6 -20.65L73.58 -32.75H81.67L84.57 -20.65Q85.33 -17.34 86.24 -13.52Q87.15 -9.7 87.94 -5.13H86.94Q87.65 -9.67 88.45 -13.49Q89.26 -17.31 90.02 -20.65L92.86 -32.75H102.21L92.48 0H83.55L79.91 -12.63Q79.39 -14.53 78.86 -16.83Q78.33 -19.13 77.83 -21.52Q77.33 -23.91 76.81 -25.99H78.36Q77.86 -23.91 77.35 -21.52Q76.84 -19.13 76.31 -16.82Q75.78 -14.5 75.25 -12.63L71.62 0ZM118.14 0.64Q113.13 0.64 109.5 -1.41Q105.86 -3.46 103.92 -7.24Q101.97 -11.02 101.97 -16.2Q101.97 -21.27 103.9 -25.08Q105.84 -28.89 109.38 -31.03Q112.93 -33.16 117.7 -33.16Q120.92 -33.16 123.71 -32.14Q126.49 -31.11 128.6 -29.05Q130.71 -26.98 131.9 -23.88Q133.08 -20.77 133.08 -16.55V-14.09H105.57V-19.6H128.77L124.67 -18.13Q124.67 -20.68 123.9 -22.57Q123.12 -24.46 121.58 -25.5Q120.04 -26.54 117.76 -26.54Q115.5 -26.54 113.91 -25.49Q112.31 -24.43 111.49 -22.63Q110.67 -20.83 110.67 -18.52V-14.62Q110.67 -11.78 111.62 -9.84Q112.57 -7.91 114.29 -6.94Q116 -5.98 118.29 -5.98Q119.84 -5.98 121.1 -6.42Q122.36 -6.86 123.25 -7.72Q124.15 -8.58 124.61 -9.84L132.58 -8.35Q131.79 -5.65 129.83 -3.62Q127.87 -1.58 124.92 -0.47Q121.98 0.64 118.14 0.64ZM136.39 0V-32.75H144.88V-27.04H145.24Q146.14 -30.09 148.27 -31.64Q150.39 -33.19 153.15 -33.19Q153.82 -33.19 154.6 -33.12Q155.37 -33.05 155.99 -32.9V-25.05Q155.4 -25.25 154.29 -25.37Q153.17 -25.49 152.18 -25.49Q150.19 -25.49 148.57 -24.62Q146.96 -23.76 146.07 -22.22Q145.18 -20.68 145.18 -18.63V0Z"/> <path fill="currentColor" d="M164.27 -43.65V0H159V-43.65ZM180 0.76Q176.9 0.76 174.36 -0.41Q171.83 -1.58 170.33 -3.84Q168.84 -6.09 168.84 -9.32Q168.84 -12.13 169.95 -13.89Q171.07 -15.64 172.93 -16.66Q174.79 -17.67 177.04 -18.16Q179.3 -18.66 181.58 -18.96Q184.51 -19.34 186.36 -19.54Q188.2 -19.75 189.1 -20.24Q189.99 -20.74 189.99 -21.94V-22.12Q189.99 -24.17 189.23 -25.59Q188.47 -27.01 186.94 -27.77Q185.42 -28.54 183.14 -28.54Q180.79 -28.54 179.12 -27.8Q177.45 -27.07 176.41 -25.97Q175.37 -24.87 174.84 -23.73L169.78 -25.4Q171.04 -28.39 173.18 -30.07Q175.31 -31.76 177.89 -32.46Q180.47 -33.16 182.99 -33.16Q184.63 -33.16 186.72 -32.77Q188.82 -32.37 190.77 -31.2Q192.72 -30.03 193.99 -27.73Q195.26 -25.43 195.26 -21.59V0H190.08V-4.45H189.73Q189.17 -3.31 187.94 -2.09Q186.71 -0.88 184.75 -0.06Q182.78 0.76 180 0.76ZM180.91 -3.9Q183.84 -3.9 185.86 -5.04Q187.88 -6.18 188.94 -8.01Q189.99 -9.84 189.99 -11.84V-16.38Q189.67 -16 188.59 -15.69Q187.5 -15.38 186.11 -15.15Q184.72 -14.91 183.41 -14.75Q182.11 -14.59 181.35 -14.5Q179.44 -14.27 177.79 -13.7Q176.13 -13.12 175.14 -12.03Q174.14 -10.93 174.14 -9.05Q174.14 -7.35 175.02 -6.21Q175.9 -5.07 177.42 -4.48Q178.95 -3.9 180.91 -3.9ZM217.03 0.7Q213.92 0.7 212.02 -0.37Q210.11 -1.44 209.09 -2.8Q208.06 -4.16 207.51 -5.07H206.92V0H201.82V-43.65H207.1V-27.51H207.51Q208.06 -28.39 209.06 -29.72Q210.06 -31.05 211.93 -32.11Q213.81 -33.16 217 -33.16Q221.1 -33.16 224.22 -31.11Q227.34 -29.06 229.11 -25.27Q230.89 -21.47 230.89 -16.29Q230.89 -11.07 229.13 -7.27Q227.37 -3.46 224.25 -1.38Q221.13 0.7 217.03 0.7ZM216.24 -4.01Q219.31 -4.01 221.38 -5.67Q223.44 -7.32 224.48 -10.12Q225.52 -12.92 225.52 -16.35Q225.52 -19.75 224.5 -22.49Q223.47 -25.22 221.41 -26.84Q219.34 -28.45 216.24 -28.45Q213.22 -28.45 211.17 -26.92Q209.12 -25.4 208.08 -22.69Q207.04 -19.98 207.04 -16.35Q207.04 -12.71 208.09 -9.93Q209.15 -7.15 211.21 -5.58Q213.28 -4.01 216.24 -4.01ZM246.99 0.7Q243.62 0.7 241 -0.28Q238.38 -1.26 236.68 -3.19Q234.98 -5.13 234.4 -7.94L239.41 -9.14Q240.11 -6.45 242.06 -5.19Q244.01 -3.93 246.94 -3.93Q250.36 -3.93 252.4 -5.39Q254.44 -6.86 254.44 -8.88Q254.44 -10.58 253.25 -11.7Q252.06 -12.83 249.63 -13.39L244.18 -14.68Q239.73 -15.73 237.56 -17.94Q235.39 -20.16 235.39 -23.61Q235.39 -26.43 236.97 -28.58Q238.56 -30.73 241.3 -31.95Q244.03 -33.16 247.52 -33.16Q250.89 -33.16 253.25 -32.15Q255.61 -31.14 257.09 -29.37Q258.57 -27.6 259.3 -25.28L254.52 -24.05Q253.85 -25.81 252.28 -27.25Q250.71 -28.68 247.55 -28.68Q244.62 -28.68 242.67 -27.33Q240.72 -25.99 240.72 -23.94Q240.72 -22.12 242.04 -21.02Q243.36 -19.92 246.23 -19.25L251.18 -18.08Q255.64 -17.02 257.78 -14.81Q259.91 -12.6 259.91 -9.23Q259.91 -6.36 258.29 -4.12Q256.66 -1.88 253.75 -0.59Q250.83 0.7 246.99 0.7Z"/> </g></symbol></svg>
 
-  <nav aria-label="Main">
-    <a class="logo" href="/" aria-label="Fewer Labs home"><img src="fewerlabs-logo-dark.svg" alt="Fewer Labs" width="86" height="20" /></a>
-    <div class="links"><a href="#games">Games</a><a href="#tools">Tools</a><a href="#approach">Studio</a></div>
-    <a class="btn btn-ghost" href="https://github.com/whytepeter" target="_blank" rel="noopener">GitHub<i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg></i></a>
-  </nav>
+  <header class="bar">
+    <a href="/" aria-label="Fewer Labs, home"><svg class="logo" aria-hidden="true"><use href="#logo" /></svg></a>
+    <nav aria-label="Main">
+      <a href="#games">Games</a>
+      <a href="#tools">Tools</a>
+      <a href="#studio">Studio</a>
+    </nav>
+  </header>
 
   <main>
-    <!-- ─── Hero ─── -->
-    <div class="hero-wrap">
-      <canvas id="hero-canvas" aria-hidden="true"></canvas>
-      <div class="wrap">
-        <header class="hero">
-          <div class="eyebrow reveal"><b></b>Independent studio</div>
-          <h1 class="reveal d1">Small games.<br /><span>Useful tools.</span></h1>
-          <p class="sub reveal d2">Quick games for any phone or desktop, and open-source tools we built because we needed them.</p>
-          <div class="cta reveal d3">
-            <a class="btn btn-primary" href="https://games.fewerlabs.dev" target="_blank" rel="noopener">Play the games<i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg></i></a>
-            <a class="btn btn-ghost" href="#tools">Explore the tools<i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M4 9l4 4 4-4"/></svg></i></a>
+    <section class="hero" aria-labelledby="hero-h">
+      <canvas aria-hidden="true"></canvas>
+      <div class="hero-text">
+        <h1 id="hero-h"><span>Fewer</span> <span>things,</span> <span>made well.</span></h1>
+        <p>We’re a small independent studio. We make games that open in a browser tab, and open-source tools we needed ourselves.</p>
+        <div class="actions">
+          <a class="btn solid" href="#games">See the games</a>
+          <a class="btn line" href="#tools">See the tools</a>
+        </div>
+      </div>
+      <div class="hero-frame" aria-hidden="true"><img class="poster" data-src="media/hero.webp" alt="" hidden /></div>
+      <div class="hero-tag" aria-hidden="true"></div>
+    </section>
+
+    <div id="games">
+      <section class="world mb" id="maskbound" data-game="maskbound" data-name="Maskbound" data-fighter="zaki" aria-labelledby="mb-h">
+        <div class="stage">
+          <canvas aria-hidden="true"></canvas>
+          <div class="stage-text">
+            <h2 id="mb-h">Maskbound</h2>
+            <p class="lead">No champion has ever left Akanra. Every fighter here wears a living spirit mask that holds one element, and it wants to be let loose.</p>
+            <a class="btn solid" href="https://opengame.io/g/m44ptdarj9" target="_blank" rel="noopener">Play Maskbound</a>
+            <div class="fighters" role="group" aria-label="Choose a fighter to look at">
+            <button type="button" data-id="zaki" data-mask="The Showman’s Mask, fire" data-line="A street performer who wants to be famous, and is afraid of being forgotten." aria-pressed="true"><img src="art/mask-zaki.webp" alt="" width="72" height="72" />Zaki</button>
+            <button type="button" data-id="kade" data-mask="The Frost Mask, ice" data-line="From the hill country, here to take back his family’s stolen heirloom." aria-pressed="false"><img src="art/mask-kade.webp" alt="" width="72" height="72" />Kade</button>
+            <button type="button" data-id="sefu" data-mask="The Quarry Mask, stone" data-line="A quarry worker out to prove he belongs. Unstoppable once angry." aria-pressed="false"><img src="art/mask-sefu.webp" alt="" width="72" height="72" />Sefu</button>
+            <button type="button" data-id="oba" data-mask="The Breath Mask, wind" data-line="A noble disgraced for accusing the Arbiter seven years ago." aria-pressed="false"><img src="art/mask-oba.webp" alt="" width="72" height="72" />Oba</button>
+            </div>
+            <div class="who" aria-live="polite">
+              <p class="who-mask">The Showman’s Mask, fire</p>
+              <p class="who-line">A street performer who wants to be famous, and is afraid of being forgotten.</p>
+            </div>
           </div>
-        </header>
-      </div>
+          <div class="stage-frame" aria-hidden="true"><img class="poster" data-src="media/maskbound-stage.webp" alt="" hidden /></div>
+          <button type="button" class="mask-toggle btn line">Take the mask off</button>
+        </div>
+        <div class="reel-row">
+          <figure class="reel">
+            <video muted loop playsinline preload="none" poster="media/maskbound.webp" width="1120" height="630" aria-label="Maskbound gameplay: fighters trading fire, ice and stone attacks across several arenas"><source src="media/maskbound.mp4" type="video/mp4" /></video>
+            <button type="button" aria-label="Play the gameplay video">Play</button>
+          </figure>
+          <div class="reel-text">
+            <h3>Open your Domain</h3>
+            <p>Chain fists and kicks into the mask’s powers, let it tear free, then drag your rival into a world where your element makes the rules.</p>
+            <p class="facts">3D fighting game, single player. Made for OpenGame’s Game Jam #1.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="world ar" id="air-riot" data-game="air-riot" data-name="Air Riot" aria-labelledby="ar-h">
+        <div class="stage">
+          <canvas aria-hidden="true"></canvas>
+          <div class="stage-frame" aria-hidden="true"><img class="poster" data-src="media/air-riot-stage.webp" alt="" hidden /></div>
+          <div class="stage-text">
+            <h2 id="ar-h">Air Riot</h2>
+            <p class="lead">Race eleven junkyard aircraft while rockets fly. Dodge, wreck your rivals, collect scrap and upgrade your craft in the garage.</p>
+            <a class="btn solid" href="https://opengame.io/g/hv7xgk8bdp" target="_blank" rel="noopener">Play Air Riot</a>
+            <div class="hangar" role="group" aria-label="Choose an aircraft to look at">
+            <button type="button" data-id="hot-rod" data-line="A flame-painted roadster with an exposed supercharged V8, a chrome grille and twin drag pipes." aria-pressed="true">Hot Rod</button>
+            <button type="button" data-id="red-baron" data-line="A red triplane with three stacked fabric wings, a rotary in a deep iron cowl, a big timber airscrew and a crown on its flanks." aria-pressed="false">Red Baron</button>
+            <button type="button" data-id="junk-taxi" data-line="A Lagos-yellow city van with a loaded roof rack, riveted wing panels and twin thrusters." aria-pressed="false">Junk Taxi</button>
+            <button type="button" data-id="barrel-roll" data-line="A riveted barrel with a radial mower engine, a glass canopy and striped wings." aria-pressed="false">Barrel Roll</button>
+            <button type="button" data-id="sky-beetle" data-line="A cream riveted shell under a glass dome, with amber headlamps, teal wing cases and a turbine drum at the tail." aria-pressed="false">Sky Beetle</button>
+            <button type="button" data-id="mosquito" data-line="A motorcycle twin slung under patched aluminium wings." aria-pressed="false">Mosquito</button>
+            <button type="button" data-id="fanatic" data-line="A chocolate-brown buggy cage between two gunmetal ducted fans with red blades." aria-pressed="false">Fanatic</button>
+            <button type="button" data-id="junk-chopper" data-line="A teal jeep cab under a striped timber rotor, with a truss tail boom and pipe skids." aria-pressed="false">Junk Chopper</button>
+            <button type="button" data-id="pedal-punk" data-line="An olive bicycle frame with timber-ribbed wings and a guarded rear propeller." aria-pressed="false">Pedal Punk</button>
+            <button type="button" data-id="mutant" data-line="A gunmetal and teal patchwork fuselage on insect legs, with bolted plate wings, twin brass pods and a stabilizer arm." aria-pressed="false">Mutant</button>
+            <button type="button" data-id="bulldog" data-line="An armoured olive barrel with a caged intake nose, a gun turret, twin caged radials and red-and-cream striped wingtips." aria-pressed="false">Bulldog</button>
+            </div>
+            <div class="who" aria-live="polite">
+              <p class="who-mask craft-name">Hot Rod</p>
+              <p class="who-line craft-line">A flame-painted roadster with an exposed supercharged V8, a chrome grille and twin drag pipes.</p>
+            </div>
+          </div>
+        </div>
+        <div class="reel-row flip">
+          <div class="reel-text">
+            <h3>Three courses</h3>
+            <p>Thread the canal town in Green Valley, trade rockets through the dunes of Sandblast Circuit, and skim the frozen lake at Frostpeak Pass.</p>
+            <p class="facts">Combat racing, single player. Made for OpenGame’s Game Jam #1.</p>
+          </div>
+          <figure class="reel">
+            <video muted loop playsinline preload="none" poster="media/air-riot.webp" width="1120" height="630" aria-label="Air Riot gameplay: planes racing through rings and firing rockets"><source src="media/air-riot.mp4" type="video/mp4" /></video>
+            <button type="button" aria-label="Play the gameplay video">Play</button>
+          </figure>
+        </div>
+      </section>
+
+      <section class="quicks field" aria-labelledby="q-h">
+        <canvas aria-hidden="true"></canvas>
+        <div class="wrap">
+          <div class="head">
+            <h2 id="q-h">Four quick ones</h2>
+            <p>Learn them in a minute, on a phone or a desktop. <a href="https://games.fewerlabs.dev" target="_blank" rel="noopener">Browse the games site</a></p>
+          </div>
+          <div class="quick-grid">
+            <a class="quick q-draw" id="draw-am" data-game="draw-am" data-name="Draw Am" href="https://www.drawam.app" target="_blank" rel="noopener">
+              <span class="shot"><img src="art/draw-am.webp" alt="" loading="lazy" /><video data-src="media/draw-am.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></span>
+              <span class="cap"><strong>Draw Am</strong><span>Draw and guess with your friends. Share a link and start; there’s no sign-up.</span></span>
+            </a>
+            <a class="quick q-clash" id="street-clash" data-game="street-clash" data-name="Street Clash" href="https://streetclash.fewerlabs.dev" target="_blank" rel="noopener">
+              <span class="shot"><img src="art/street-clash.webp" alt="" loading="lazy" /><video data-src="media/street-clash.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></span>
+              <span class="cap"><strong>Street Clash</strong><span>Jetpack gunfights on Lagos streets, with other players.</span></span>
+            </a>
+            <a class="quick q-dive" id="deep-dive" data-game="deep-dive" data-name="Deep Dive" href="https://deepdive.fewerlabs.dev" target="_blank" rel="noopener">
+              <span class="shot"><img src="media/deep-dive.webp" alt="" loading="lazy" /><video data-src="media/deep-dive.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></span>
+              <span class="cap"><strong>Deep Dive</strong><span>Dive a darkening trench with one button.</span></span>
+            </a>
+            <a class="quick q-ripple" id="ripple" data-game="ripple" data-name="Ripple" href="https://ripple.fewerlabs.dev" target="_blank" rel="noopener">
+              <span class="shot"><img src="media/ripple.webp" alt="" loading="lazy" /><video data-src="media/ripple.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></span>
+              <span class="cap"><strong>Ripple</strong><span>Tap ripples to push paper boats home. A calm puzzle.</span></span>
+            </a>
+          </div>
+        </div>
+      </section>
     </div>
 
-    <!-- ─── Statement ─── -->
-    <div class="statement reveal">
+    <section class="tools" id="tools" aria-labelledby="t-h">
       <div class="wrap">
-        <h2>We keep things small, so they get <em>finished.</em></h2>
-        <p>A game you can learn in a minute. A tool that does one job, open source, with no per-seat bill. We ship it, then listen to the people using it.</p>
-      </div>
-    </div>
-
-    <!-- ─── Games ─── -->
-    <section id="games" aria-labelledby="games-h">
-      <div class="wrap">
-        <div class="sec-head reveal">
-          <div><div class="eyebrow"><b></b>Games</div><h2 id="games-h">One-thumb games,<br />no install.</h2></div>
-          <a class="more" href="https://games.fewerlabs.dev" target="_blank" rel="noopener">games.fewerlabs.dev &rarr;</a>
+        <div class="head">
+          <h2 id="t-h">Tools we wanted, so we built them</h2>
+          <p>All of it is on <a href="https://github.com/whytepeter" target="_blank" rel="noopener">GitHub</a>.</p>
         </div>
-        <div class="games-grid">
-          <a class="game-card featured reveal" href="https://www.drawam.app" target="_blank" rel="noopener">
-            <div class="card-inner">
-              <div class="art"><img src="art/draw-am.webp" width="1920" height="1080" decoding="async" alt="Draw Am: friends drawing and guessing" loading="lazy" /></div>
-              <div class="info">
-                <div>
-                  <div class="badge badge-live">Now playing</div>
-                  <h3>Draw Am</h3>
-                  <p class="desc">Draw and guess with your guys. Share a link, no download, no sign-up. Just draw.</p>
-                  <div class="tags"><span class="tag">Multiplayer</span><span class="tag">Browser</span><span class="tag">Free</span></div>
-                  <div class="play-row">
-                    <span class="play-btn"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>Play now</span>
-                    <span class="url">drawam.app</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </a>
-
-          <a class="game-card reveal d1" href="https://streetclash.fewerlabs.dev" target="_blank" rel="noopener">
-            <div class="card-inner">
-              <div class="art"><img src="art/street-clash.webp" width="1920" height="1080" decoding="async" alt="Street Clash: two fighters trade shots across danfo buses under a Lagos flyover" loading="lazy" /></div>
-              <div class="info">
-                <div>
-                  <div class="badge badge-live">Now playing</div>
-                  <h3>Street Clash</h3>
-                  <p class="desc">Jetpack gunfights on Lagos streets.</p>
-                  <div class="tags"><span class="tag">Shooter</span><span class="tag">Multiplayer</span></div>
-                  <div class="play-row">
-                    <span class="play-btn"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>Play</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </a>
-
-          <a class="game-card reveal d2" href="https://deepdive.fewerlabs.dev" target="_blank" rel="noopener">
-            <div class="card-inner">
-              <div class="art"><img src="art/deep-dive.webp" width="1920" height="1080" decoding="async" alt="Deep Dive: a diver descending a dark ocean trench" loading="lazy" /></div>
-              <div class="info">
-                <div>
-                  <div class="badge badge-live">Now playing</div>
-                  <h3>Deep Dive</h3>
-                  <p class="desc">Dive a darkening trench with one button.</p>
-                  <div class="tags"><span class="tag">Arcade</span><span class="tag">One button</span></div>
-                  <div class="play-row">
-                    <span class="play-btn"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>Play</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </a>
-
-          <a class="game-card reveal d3" href="https://ripple.fewerlabs.dev" target="_blank" rel="noopener">
-            <div class="card-inner">
-              <div class="art"><img src="art/ripple.webp" width="1920" height="1080" decoding="async" alt="Ripple: paper boats on a pond" loading="lazy" /></div>
-              <div class="info">
-                <div>
-                  <div class="badge badge-live">Now playing</div>
-                  <h3>Ripple</h3>
-                  <p class="desc">Tap ripples to push paper boats home.</p>
-                  <div class="tags"><span class="tag">Puzzle</span><span class="tag">Chill</span></div>
-                  <div class="play-row">
-                    <span class="play-btn"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>Play</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </a>
-        </div>
+        <ul class="tool-list">
+          <li><h3><a href="https://github.com/whytepeter/docent" target="_blank" rel="noopener">Docent</a></h3><p>Pick a flow like “sign in” and Docent draws it from the real code, then walks you through it. Every claim cites its file and lines.</p><span class="aside">MIT</span></li>
+          <li><h3><a href="https://helpwren.fewerlabs.dev" target="_blank" rel="noopener">Helpwren</a></h3><p>Live chat, tickets and a help center you host yourself. Add your whole team, with no per-seat pricing.</p><span class="aside">MIT</span></li>
+          <li><h3><a href="https://github.com/whytepeter/v-tour-guide" target="_blank" rel="noopener">v-tour-guide</a></h3><p>Product tours and onboarding for Vue 3 and Nuxt apps.</p><button type="button" class="copy" data-copy="npm i v-tour-guide" title="Copy the install command">npm i v-tour-guide</button></li>
+          <li><h3><a href="https://github.com/whytepeter/r-tour-guide" target="_blank" rel="noopener">r-tour-guide</a></h3><p>Product tours and onboarding for React and Next.js apps.</p><button type="button" class="copy" data-copy="npm i r-tour-guide" title="Copy the install command">npm i r-tour-guide</button></li>
+          <li><h3><a href="https://github.com/whytepeter/edi" target="_blank" rel="noopener">Edi</a></h3><p>A desktop companion that talks, takes notes, and helps out on screen.</p><span class="aside">In active development</span></li>
+        </ul>
       </div>
     </section>
 
-    <!-- ─── Philosophy ─── -->
-    <div class="philosophy" id="approach">
+    <section class="studio field" id="studio" aria-labelledby="s-h">
+      <canvas aria-hidden="true"></canvas>
       <div class="wrap">
-        <div class="head reveal">
-          <div class="eyebrow"><b></b>How we think</div>
-          <h2>Fewer things, made well.</h2>
-          <p>Four rules. We break everything else.</p>
-        </div>
+        <h2 id="s-h">Four rules. We break everything else.</h2>
         <div class="rules">
-          <div class="rule reveal">
-            <h3>Start with the toy.</h3>
-            <p>Before it's a game, it's a toy. If it isn't fun to poke at with grey boxes, a coat of paint won't save it.</p>
-          </div>
-          <div class="rule reveal d1">
-            <h3>Feel is a feature.</h3>
-            <p>The snap of a tap, the weight of a fall, the timing of a bounce. We tune it until your hands notice before your eyes do.</p>
-          </div>
-          <div class="rule reveal d2">
-            <h3>Fun in the first minute.</h3>
-            <p>If the first minute isn't fun, the rest never gets a chance. We teach by letting you play, not by making you read.</p>
-          </div>
-          <div class="rule reveal d3">
-            <h3>Ship it, then listen.</h3>
-            <p>Real players beat our opinions. We put it out, watch people play, and keep making it better.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ─── Tools ─── -->
-    <section id="tools" aria-labelledby="tools-h">
-      <div class="wrap">
-        <div class="sec-head reveal">
-          <div><div class="eyebrow"><b></b>Open source</div><h2 id="tools-h">Tools we wanted,<br />so we built them.</h2></div>
-          <a class="more" href="https://github.com/whytepeter" target="_blank" rel="noopener">github.com/whytepeter &rarr;</a>
-        </div>
-        <div class="bento">
-          <a class="card span-8 tool feature reveal" href="https://github.com/whytepeter/docent" target="_blank" rel="noopener">
-            <div class="core">
-              <div class="label"><span>01 &middot; Codebase tours</span><span class="status">MIT</span></div>
-              <p class="line">Pick a flow like "sign in" and Docent draws it from the real code, then walks you through it card by card. Every claim cites the file and lines it came from.</p>
-              <div class="meta"><div><h3>Docent</h3><div class="url">github.com/whytepeter/docent</div></div><span class="go"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg></span></div>
-            </div>
-          </a>
-          <a class="card span-4 tool reveal d1" href="https://github.com/whytepeter/v-tour-guide" target="_blank" rel="noopener">
-            <div class="core">
-              <div class="label"><span>02 &middot; Vue 3 &middot; Nuxt</span><span class="status live">v1.2</span></div>
-              <p class="line small">Product tours and onboarding for Vue apps.</p>
-              <div class="meta"><div><h3>v-tour-guide</h3><div class="url">npm i v-tour-guide</div></div><span class="go"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg></span></div>
-            </div>
-          </a>
-          <a class="card span-4 tool reveal d2" href="https://github.com/whytepeter/r-tour-guide" target="_blank" rel="noopener">
-            <div class="core">
-              <div class="label"><span>03 &middot; React &middot; Next.js</span><span class="status live">v1.0</span></div>
-              <p class="line small">Product tours and onboarding for React apps.</p>
-              <div class="meta"><div><h3>r-tour-guide</h3><div class="url">npm i r-tour-guide</div></div><span class="go"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg></span></div>
-            </div>
-          </a>
-          <a class="card span-6 tool reveal" href="https://helpwren.fewerlabs.dev" target="_blank" rel="noopener">
-            <div class="core">
-              <div class="label"><span>04 &middot; Customer support</span><span class="status">MIT</span></div>
-              <p class="line small">Live chat, tickets and a help center you host yourself. Add your whole team: no per-seat pricing.</p>
-              <div class="meta"><div><h3>Helpwren</h3><div class="url">helpwren.fewerlabs.dev</div></div><span class="go"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg></span></div>
-            </div>
-          </a>
-          <a class="card span-6 tool reveal d1" href="https://github.com/whytepeter/edi" target="_blank" rel="noopener">
-            <div class="core">
-              <div class="label"><span>05 &middot; Desktop</span><span class="status live">Active</span></div>
-              <p class="line small">A desktop companion that talks, takes notes, and helps out on screen.</p>
-              <div class="meta"><div><h3>Edi</h3><div class="url">github.com/whytepeter/edi</div></div><span class="go"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg></span></div>
-            </div>
-          </a>
+          <div><h3>Start with the toy</h3><p>Before it’s a game, it’s a toy. If it isn’t fun to poke at with grey boxes, a coat of paint won’t save it.</p></div>
+          <div><h3>Feel is a feature</h3><p>The snap of a tap, the weight of a fall, the timing of a bounce. We tune it until your hands notice before your eyes do.</p></div>
+          <div><h3>Fun in the first minute</h3><p>If the first minute isn’t fun, the rest never gets a chance. We teach by letting you play, not by making you read.</p></div>
+          <div><h3>Ship it, then listen</h3><p>Real players beat our opinions. We put it out, watch people play, and keep making it better.</p></div>
         </div>
       </div>
     </section>
@@ -521,39 +227,41 @@
 
   <footer>
     <div class="wrap">
-      <div class="top">
-        <div class="brand">
-          <img src="fewerlabs-logo-dark.svg" alt="Fewer Labs" width="86" height="20" />
-          <p>Fewer things, made well. An independent studio in Lagos.</p>
+      <div class="foot">
+        <div class="foot-brand">
+          <svg class="logo" role="img" aria-label="Fewer Labs"><use href="#logo" /></svg>
+          <p>An independent studio in Lagos.</p>
         </div>
-        <div class="col-group">
-          <div class="col">
-            <h4>Play</h4>
-            <a href="https://www.drawam.app" target="_blank" rel="noopener">Draw Am</a>
-            <a href="https://streetclash.fewerlabs.dev" target="_blank" rel="noopener">Street Clash</a>
-            <a href="https://deepdive.fewerlabs.dev" target="_blank" rel="noopener">Deep Dive</a>
-            <a href="https://ripple.fewerlabs.dev" target="_blank" rel="noopener">Ripple</a>
-            <a href="https://games.fewerlabs.dev" target="_blank" rel="noopener">All games</a>
-          </div>
-          <div class="col">
-            <h4>Build</h4>
-            <a href="https://github.com/whytepeter/docent" target="_blank" rel="noopener">Docent</a>
-            <a href="https://github.com/whytepeter/v-tour-guide" target="_blank" rel="noopener">v-tour-guide</a>
-            <a href="https://github.com/whytepeter/r-tour-guide" target="_blank" rel="noopener">r-tour-guide</a>
-            <a href="https://helpwren.fewerlabs.dev" target="_blank" rel="noopener">Helpwren</a>
-            <a href="https://github.com/whytepeter/edi" target="_blank" rel="noopener">Edi</a>
-          </div>
-          <div class="col">
-            <h4>Studio</h4>
-            <a href="/about">About</a>
-            <a href="/contact">Contact</a>
-            <a href="/privacy">Privacy</a>
-          </div>
-        </div>
+        <nav aria-label="Games"><h2>Games</h2>
+          <a href="https://opengame.io/g/m44ptdarj9" target="_blank" rel="noopener">Maskbound</a>
+          <a href="https://opengame.io/g/hv7xgk8bdp" target="_blank" rel="noopener">Air Riot</a>
+          <a href="https://www.drawam.app" target="_blank" rel="noopener">Draw Am</a>
+          <a href="https://streetclash.fewerlabs.dev" target="_blank" rel="noopener">Street Clash</a>
+          <a href="https://deepdive.fewerlabs.dev" target="_blank" rel="noopener">Deep Dive</a>
+          <a href="https://ripple.fewerlabs.dev" target="_blank" rel="noopener">Ripple</a></nav>
+        <nav aria-label="Tools"><h2>Tools</h2>
+          <a href="https://github.com/whytepeter/docent" target="_blank" rel="noopener">Docent</a>
+          <a href="https://helpwren.fewerlabs.dev" target="_blank" rel="noopener">Helpwren</a>
+          <a href="https://github.com/whytepeter/v-tour-guide" target="_blank" rel="noopener">v-tour-guide</a>
+          <a href="https://github.com/whytepeter/r-tour-guide" target="_blank" rel="noopener">r-tour-guide</a>
+          <a href="https://github.com/whytepeter/edi" target="_blank" rel="noopener">Edi</a></nav>
+        <nav aria-label="Studio"><h2>Studio</h2>
+          <a href="/about">About</a>
+          <a href="/contact">Contact</a>
+          <a href="/privacy">Privacy</a></nav>
       </div>
-      <div class="bottom">
+    </div>
+    <div class="foot-word">
+      <svg viewBox="3 -46 150 40" fill="currentColor" aria-hidden="true">
+        <path style="--i:0" d="M21.97 -32.75V-26.04H0.59V-32.75ZM6.36 0V-35.27Q6.36 -38.76 7.75 -41.07Q9.14 -43.39 11.54 -44.55Q13.95 -45.7 16.99 -45.7Q19.07 -45.7 20.79 -45.37Q22.5 -45.03 23.29 -44.79L21.71 -38.17Q21.15 -38.32 20.41 -38.47Q19.66 -38.61 18.78 -38.61Q16.79 -38.61 15.95 -37.66Q15.12 -36.71 15.12 -34.98V0Z"/>
+        <path style="--i:1" d="M38.43 0.64Q33.42 0.64 29.79 -1.41Q26.16 -3.46 24.21 -7.24Q22.26 -11.02 22.26 -16.2Q22.26 -21.27 24.19 -25.08Q26.13 -28.89 29.67 -31.03Q33.22 -33.16 37.99 -33.16Q41.22 -33.16 44 -32.14Q46.78 -31.11 48.89 -29.05Q51 -26.98 52.19 -23.88Q53.37 -20.77 53.37 -16.55V-14.09H25.86V-19.6H49.07L44.97 -18.13Q44.97 -20.68 44.19 -22.57Q43.41 -24.46 41.88 -25.5Q40.34 -26.54 38.05 -26.54Q35.8 -26.54 34.2 -25.49Q32.6 -24.43 31.78 -22.63Q30.96 -20.83 30.96 -18.52V-14.62Q30.96 -11.78 31.91 -9.84Q32.87 -7.91 34.58 -6.94Q36.29 -5.98 38.58 -5.98Q40.13 -5.98 41.39 -6.42Q42.65 -6.86 43.55 -7.72Q44.44 -8.58 44.91 -9.84L52.88 -8.35Q52.09 -5.65 50.12 -3.62Q48.16 -1.58 45.22 -0.47Q42.27 0.64 38.43 0.64Z"/>
+        <path style="--i:2" d="M62.69 0 53.02 -32.75H62.25L65.09 -20.65Q65.82 -17.4 66.67 -13.58Q67.52 -9.76 68.22 -5.13H67.23Q67.99 -9.64 68.9 -13.48Q69.81 -17.31 70.6 -20.65L73.58 -32.75H81.67L84.57 -20.65Q85.33 -17.34 86.24 -13.52Q87.15 -9.7 87.94 -5.13H86.94Q87.65 -9.67 88.45 -13.49Q89.26 -17.31 90.02 -20.65L92.86 -32.75H102.21L92.48 0H83.55L79.91 -12.63Q79.39 -14.53 78.86 -16.83Q78.33 -19.13 77.83 -21.52Q77.33 -23.91 76.81 -25.99H78.36Q77.86 -23.91 77.35 -21.52Q76.84 -19.13 76.31 -16.82Q75.78 -14.5 75.25 -12.63L71.62 0Z"/>
+        <path style="--i:3" d="M118.14 0.64Q113.13 0.64 109.5 -1.41Q105.86 -3.46 103.92 -7.24Q101.97 -11.02 101.97 -16.2Q101.97 -21.27 103.9 -25.08Q105.84 -28.89 109.38 -31.03Q112.93 -33.16 117.7 -33.16Q120.92 -33.16 123.71 -32.14Q126.49 -31.11 128.6 -29.05Q130.71 -26.98 131.9 -23.88Q133.08 -20.77 133.08 -16.55V-14.09H105.57V-19.6H128.77L124.67 -18.13Q124.67 -20.68 123.9 -22.57Q123.12 -24.46 121.58 -25.5Q120.04 -26.54 117.76 -26.54Q115.5 -26.54 113.91 -25.49Q112.31 -24.43 111.49 -22.63Q110.67 -20.83 110.67 -18.52V-14.62Q110.67 -11.78 111.62 -9.84Q112.57 -7.91 114.29 -6.94Q116 -5.98 118.29 -5.98Q119.84 -5.98 121.1 -6.42Q122.36 -6.86 123.25 -7.72Q124.15 -8.58 124.61 -9.84L132.58 -8.35Q131.79 -5.65 129.83 -3.62Q127.87 -1.58 124.92 -0.47Q121.98 0.64 118.14 0.64Z"/>
+        <path style="--i:4" d="M136.39 0V-32.75H144.88V-27.04H145.24Q146.14 -30.09 148.27 -31.64Q150.39 -33.19 153.15 -33.19Q153.82 -33.19 154.6 -33.12Q155.37 -33.05 155.99 -32.9V-25.05Q155.4 -25.25 154.29 -25.37Q153.17 -25.49 152.18 -25.49Q150.19 -25.49 148.57 -24.62Q146.96 -23.76 146.07 -22.22Q145.18 -20.68 145.18 -18.63V0Z"/>
+      </svg>
+      <div class="wrap foot-end">
         <small>&copy; 2026 Fewer Labs</small>
-        <div class="socials">
+          <div class="socials">
           <a href="https://github.com/whytepeter" target="_blank" rel="noopener" aria-label="GitHub">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.009-.866-.013-1.7-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.464-1.11-1.464-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.115 2.504.337 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
           </a>
@@ -564,162 +272,5 @@
       </div>
     </div>
   </footer>
-
-  <script>
-    /* ─── Scroll reveal ─── */
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-    }, { rootMargin: '0px 0px -8% 0px' });
-    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
-
-    /* ─── Interactive particle constellation ─── */
-    (function() {
-      const canvas = document.getElementById('hero-canvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      let w, h, particles, mouse = { x: -1000, y: -1000 }, raf;
-      const PARTICLE_COUNT = 60;
-      const CONNECT_DIST = 120;
-      const MOUSE_RADIUS = 160;
-
-      function resize() {
-        const rect = canvas.parentElement.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = rect.width; h = rect.height;
-        canvas.width = w * dpr; canvas.height = h * dpr;
-        canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-
-      function createParticles() {
-        particles = [];
-        for (let i = 0; i < PARTICLE_COUNT; i++) {
-          const depth = 0.3 + Math.random() * 0.7;
-          particles.push({
-            x: Math.random() * w,
-            y: Math.random() * h,
-            vx: (Math.random() - 0.5) * 0.3 * depth,
-            vy: (Math.random() - 0.5) * 0.3 * depth,
-            r: 1.5 + Math.random() * 2.5 * depth,
-            depth: depth,
-            alpha: 0.15 + depth * 0.25,
-          });
-        }
-      }
-
-      function draw() {
-        ctx.clearRect(0, 0, w, h);
-
-        for (let i = 0; i < particles.length; i++) {
-          const p = particles[i];
-
-          // Drift
-          p.x += p.vx;
-          p.y += p.vy;
-
-          // Wrap
-          if (p.x < -10) p.x = w + 10;
-          if (p.x > w + 10) p.x = -10;
-          if (p.y < -10) p.y = h + 10;
-          if (p.y > h + 10) p.y = -10;
-
-          // Mouse repulsion
-          const dx = p.x - mouse.x;
-          const dy = p.y - mouse.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < MOUSE_RADIUS && dist > 0) {
-            const force = (1 - dist / MOUSE_RADIUS) * 1.5 * p.depth;
-            p.x += (dx / dist) * force;
-            p.y += (dy / dist) * force;
-          }
-
-          // Draw particle
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(77, 141, 255, ' + p.alpha + ')';
-          ctx.fill();
-
-          // Connect nearby particles
-          for (let j = i + 1; j < particles.length; j++) {
-            const q = particles[j];
-            const cx = p.x - q.x;
-            const cy = p.y - q.y;
-            const cd = Math.sqrt(cx * cx + cy * cy);
-            if (cd < CONNECT_DIST) {
-              const lineAlpha = (1 - cd / CONNECT_DIST) * 0.08 * Math.min(p.depth, q.depth);
-              ctx.beginPath();
-              ctx.moveTo(p.x, p.y);
-              ctx.lineTo(q.x, q.y);
-              ctx.strokeStyle = 'rgba(77, 141, 255, ' + lineAlpha + ')';
-              ctx.lineWidth = 0.5;
-              ctx.stroke();
-            }
-          }
-        }
-
-        raf = requestAnimationFrame(draw);
-      }
-
-      function onMouse(e) {
-        const rect = canvas.getBoundingClientRect();
-        mouse.x = e.clientX - rect.left;
-        mouse.y = e.clientY - rect.top;
-      }
-
-      function onLeave() {
-        mouse.x = -1000;
-        mouse.y = -1000;
-      }
-
-      // Touch support
-      function onTouch(e) {
-        if (e.touches.length > 0) {
-          const rect = canvas.getBoundingClientRect();
-          mouse.x = e.touches[0].clientX - rect.left;
-          mouse.y = e.touches[0].clientY - rect.top;
-        }
-      }
-
-      resize();
-      createParticles();
-      draw();
-
-      canvas.parentElement.addEventListener('mousemove', onMouse, { passive: true });
-      canvas.parentElement.addEventListener('mouseleave', onLeave);
-      canvas.parentElement.addEventListener('touchmove', onTouch, { passive: true });
-      canvas.parentElement.addEventListener('touchend', onLeave);
-      window.addEventListener('resize', () => { resize(); createParticles(); });
-
-      // Pause when not visible
-      document.addEventListener('visibilitychange', () => {
-        if (document.hidden) { cancelAnimationFrame(raf); }
-        else { raf = requestAnimationFrame(draw); }
-      });
-    })();
-
-    /* ─── 3D tilt on game cards ─── */
-    (function() {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      if ('ontouchstart' in window) return; // skip on touch devices
-
-      document.querySelectorAll('.game-card').forEach(card => {
-        const inner = card.querySelector('.card-inner');
-        if (!inner) return;
-
-        card.addEventListener('mousemove', e => {
-          const rect = card.getBoundingClientRect();
-          const x = (e.clientX - rect.left) / rect.width;
-          const y = (e.clientY - rect.top) / rect.height;
-          const rotateY = (x - 0.5) * 8;
-          const rotateX = (0.5 - y) * 6;
-          inner.style.transform = 'perspective(800px) rotateX(' + rotateX + 'deg) rotateY(' + rotateY + 'deg) scale(1.01)';
-        }, { passive: true });
-
-        card.addEventListener('mouseleave', () => {
-          inner.style.transform = 'perspective(800px) rotateX(0) rotateY(0) scale(1)';
-        });
-      });
-    })();
-  </script>
 </body>
 </html>

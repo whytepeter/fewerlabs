@@ -1,0 +1,22 @@
+{
+  "name": "fewerlabs-site-scene",
+  "private": true,
+  "type": "module",
+  "description": "Source for the 3D scenes on fewerlabs.dev. The bundled output is committed to ../assets, so the site itself still deploys with no build step.",
+  "scripts": {
+    "bundle": "rm -rf ../assets/js && esbuild src/main.js --bundle --minify --format=esm --splitting --target=es2022 --outdir=../assets/js --entry-names=site --chunk-names=[name]-[hash]",
+    "models": "node tools/export-craft.mjs && node tools/pack-models.mjs"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/anybody": "^5.3.1",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "esbuild": "^0.28.2",
+    "meshoptimizer": "^1.3.0",
+    "sharp": "^0.35.6"
+  }
+}
