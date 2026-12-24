@@ -159,6 +159,7 @@ p { text-wrap: pretty; }
 /* Footer: the name runs off three edges, the small print sits over it */
 footer { background: #0a1b57; color: #fff; padding-top: clamp(64px, 6.5vw, 110px); overflow: hidden; }
 .foot { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, auto); gap: 40px clamp(44px, 6.5vw, 110px); }
+.foot-brand p { max-width: 25em; }
 .foot-brand .logo { width: 154px; height: 36px; margin-bottom: 20px; }
 .foot h2 { font: 500 .9375rem/1.4 Geist, sans-serif; letter-spacing: 0; margin-bottom: 10px; color: #a9baee; }
 .foot nav a { display: block; width: fit-content; padding: 6px 0; text-decoration: none; }
