@@ -1,7 +1,7 @@
 {
-  "apiKey": "",
-  "authDomain": "",
-  "projectId": "",
-  "storageBucket": "",
-  "appId": ""
+  "apiKey": "AIzaSyCK6Ps5jTBmSJ19L8ORxxAc8Txicu4nbtA",
+  "authDomain": "fewerlabs-blog.firebaseapp.com",
+  "projectId": "fewerlabs-blog",
+  "storageBucket": "fewerlabs-blog.firebasestorage.app",
+  "appId": "1:57587843928:web:b45c32667999b98fc65b2d"
 }
