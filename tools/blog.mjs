@@ -263,10 +263,10 @@ const card = p => `          <li><a href="/blog/${p.slug}">
             <small>${when(p)}</small>
           </a></li>
 `;
-const newest = p => `        <a class="newest" href="/blog/${p.slug}">
-          ${picture(p, '(max-width: 860px) 90vw, 600px', '', true)}
+const newest = (p, h = 'h2', first = true) => `        <a class="newest" href="/blog/${p.slug}">
+          ${picture(p, '(max-width: 860px) 90vw, 600px', '', first)}
           <div>
-            <h2>${esc(p.title)}</h2>
+            <${h}>${esc(p.title)}</${h}>
             <p>${esc(p.description)}</p>
             <small>${when(p)}</small>
           </div>
@@ -400,8 +400,8 @@ await write('index.html', home.replace(spot, () => `<!-- posts -->${posts.length
     <section class="latest" aria-labelledby="l-h">
       <div class="wrap">
         <h2 id="l-h">From the blog</h2>
-        <ul class="posts">
-${posts.slice(0, 3).map(card).join('')}        </ul>
+${posts.length === 1 ? newest(posts[0], 'h3', false).trimEnd() : `        <ul class="posts">
+${posts.slice(0, 3).map(card).join('')}        </ul>`}
       </div>
     </section>
     ` : ''}<!-- /posts -->`));
