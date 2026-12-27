@@ -16,4 +16,13 @@
     <loc>https://fewerlabs.dev/privacy</loc>
     <lastmod>2026-12-27</lastmod>
   </url>
+  <url>
+    <loc>https://fewerlabs.dev/blog</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://fewerlabs.dev/blog/nigerian-charades-words</loc>
+    <lastmod>2026-12-27</lastmod>
+    <image:image><image:loc>https://fewerlabs.dev/art/covers/nigerian-charades-words.jpg</image:loc></image:image>
+  </url>
 </urlset>

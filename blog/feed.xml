@@ -6,5 +6,12 @@
     <atom:link href="https://fewerlabs.dev/blog/feed.xml" rel="self" type="application/rss+xml" />
     <description>Word lists, game ideas and notes on the browser games and open-source tools we make at Fewer Labs.</description>
     <language>en</language>
+    <item>
+      <title>210 Nigerian Charades Words, With a Free Generator</title>
+      <link>https://fewerlabs.dev/blog/nigerian-charades-words</link>
+      <guid>https://fewerlabs.dev/blog/nigerian-charades-words</guid>
+      <pubDate>Sun, 27 Dec 2026 09:00:00 GMT</pubDate>
+      <description>210 Nigerian charades words to act or draw, from danfo to dramatic slap. Tap for a random word, start the timer, or print the full list.</description>
+    </item>
   </channel>
 </rss>
