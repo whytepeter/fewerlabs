@@ -61,6 +61,8 @@ export function advice(post, exists) {
   item(headings.every(h => h.depth > 1), 'The title is the page\u2019s only top heading. Start sections with ##.', true);
   item(headings.every((h, i) => h.depth <= (i ? headings[i - 1].depth : 1) + 1), 'Don\u2019t skip a heading level: ### goes under ##.', true);
   item(images.every(i => i.alt), 'Describe every picture, between the [ ], for Google and for people who can\u2019t see it.', true);
+  const words = (post.cover ?? '').split(',').filter(w => w.trim());
+  if (!post.image) item(words.length >= 4 && words.length <= 6 && words.every(w => w.trim().length <= 22), 'Give the cover four to six short words, with commas between them.');
   item(Boolean(product), 'Pick the product this post is about.');
   if (product) item(links.some(l => l.replace(/\/$/, '').startsWith(product.url.replace(/\/$/, ''))), `Link to ${product.name} in the text.`);
   const own = `/blog/${post.slug}`;

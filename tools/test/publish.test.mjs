@@ -14,7 +14,7 @@ const page = async path => { const r = await fetch(SITE + path, { redirect: 'man
 const until = async ok => { for (let i = 0; i < 60; i++) { try { if (await ok()) return; } catch { /* not up yet */ } await sleep(500); } assert.fail('the site did not update in 30 seconds'); };
 const deploy = async ok => { await fetch(`${SITE}/deploy`, { method: 'POST' }); await until(async () => ok(JSON.parse((await page('/blog/live.json')).text))); };
 
-const post = { title: 'Throwaway test post, not for publishing', description: 'Only for the tests.', date: '2027-01-05', updated: '', product: 'draw-am', image: '', imageAlt: '', phrase: '',
+const post = { title: 'Throwaway test post, not for publishing', description: 'Only for the tests.', date: '2027-01-05', updated: '', product: 'draw-am', image: '', imageAlt: '', phrase: '', cover: '',
   body: 'Hello\n\n![A test](/blog/img/test.png)\n', version: 'one' };
 let server;
 before(async () => {
@@ -41,9 +41,11 @@ test('publishing puts a finished page, its picture, the feed and the sitemap on 
   for (const path of ['/sitemap.xml', '/blog/feed.xml', '/blog', '/']) {
     const all = (await page(path)).text;
     assert.match(all, /\/blog\/a-test/, path);
-    assert.doesNotMatch(all, /secret draft|a-draft|\/admin/, path);
+    assert.doesNotMatch(all, /secret draft|a-draft|blog-preview/, path);
   }
-  assert.equal((await page('/admin')).robots, 'noindex, nofollow');
+  assert.match(text, /<img src="\/art\/covers\/a-test\.jpg"/);
+  assert.equal((await page('/art/covers/a-test-640.webp')).status, 200);
+  assert.equal((await page('/blog-preview')).robots, 'noindex, nofollow');
 });
 
 test('a changed address sends readers on for good, even after two moves', async () => {

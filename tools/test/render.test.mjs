@@ -1,15 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { check, feed, frameOf, parse, picturesOf, postPage, sitemap, slugProblem } from '../render.mjs';
+import { check, feed, frameOf, parse, picturesOf, postPage, present, sitemap, slugProblem } from '../render.mjs';
 
 const read = f => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
 const site = { frame: frameOf(read('index.html')), sizeOf: () => ({ width: 12, height: 34 }) };
-const post = parse('a-test', '---\ntitle: A "test": <b>\ndescription: For tests\ndate: 2027-01-05\nproduct: draw-am\n---\n\nHello\n\n## Part one\n');
+const written = parse('a-test', '---\ntitle: A "test": <b>\ndescription: For tests\ndate: 2027-01-05\nproduct: draw-am\n---\n\nHello\n\n## Part one\n');
+const post = { ...written, ...present(written, { picture: '/art/covers/a-test.jpg', size: { width: 12, height: 34 } }) };
 
 test('reads front matter, with colons in a value and Windows line ends', () => {
   assert.equal(post.title, 'A "test": <b>');
-  assert.equal(post.updated, '');
+  assert.equal(written.updated, '');
   assert.equal(parse('x', '---\r\ntitle: T\r\ndraft: true\r\n---\r\nBody').draft, true);
   assert.throws(() => parse('x', 'no front matter'), /front matter/);
 });
@@ -18,7 +19,7 @@ test('a post page is complete and carries its search tags', () => {
   const html = postPage(post, [post], site);
   assert.match(html, /<title>A &quot;test&quot;: &lt;b&gt;<\/title>/);
   assert.match(html, /<link rel="canonical" href="https:\/\/fewerlabs\.dev\/blog\/a-test" \/>/);
-  assert.match(html, /<meta property="og:image" content="https:\/\/fewerlabs\.dev\/art\/share\/draw-am\.jpg" \/>/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/fewerlabs\.dev\/art\/covers\/a-test\.jpg" \/>/);
   assert.match(html, /<meta property="og:image:width" content="12" \/>/);
   assert.match(html, /<h2 id="part-one">Part one<\/h2>/);
   assert.match(html, /Play Draw Am/);
@@ -27,11 +28,11 @@ test('a post page is complete and carries its search tags', () => {
   assert.equal(data['@graph'][0].headline, post.title);
 });
 
-test('the feed and sitemap list the post and never the admin', () => {
+test('the feed and sitemap list the post and never the preview', () => {
   assert.match(feed([post]), /<guid>https:\/\/fewerlabs\.dev\/blog\/a-test<\/guid>/);
   const map = sitemap([post], read('sitemap.xml'));
   assert.match(map, /blog\/a-test<\/loc>\s*<lastmod>2027-01-05/);
-  assert.doesNotMatch(map, /admin/);
+  assert.doesNotMatch(map, /preview/);
 });
 
 test('check() stops a broken post', () => {

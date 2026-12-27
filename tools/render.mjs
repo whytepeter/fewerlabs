@@ -11,12 +11,12 @@ const need = (value, msg) => { if (value == null) throw new Error(msg); return v
 
 // What a post can promote, set with `product:` in its front matter.
 export const PRODUCTS = {
-  'draw-am': { share: '/art/share/draw-am.jpg', name: 'Draw Am', url: 'https://www.drawam.app/', art: '/art/draw-am.webp', line: 'Draw and guess with your friends. Share a link and start; there’s no sign-up.', cta: 'Play Draw Am' },
-  'street-clash': { share: '/art/share/street-clash.jpg', name: 'Street Clash', url: 'https://streetclash.fewerlabs.dev/', art: '/art/street-clash.webp', line: 'Jetpack gunfights on Lagos streets, with other players.', cta: 'Play Street Clash' },
+  'draw-am': { name: 'Draw Am', url: 'https://www.drawam.app/', art: '/art/draw-am.webp', line: 'Draw and guess with your friends. Share a link and start; there’s no sign-up.', cta: 'Play Draw Am' },
+  'street-clash': { name: 'Street Clash', url: 'https://streetclash.fewerlabs.dev/', art: '/art/street-clash.webp', line: 'Jetpack gunfights on Lagos streets, with other players.', cta: 'Play Street Clash' },
   'deep-dive': { name: 'Deep Dive', url: 'https://deepdive.fewerlabs.dev/', art: '/media/deep-dive.webp', line: 'Dive a darkening trench with one button.', cta: 'Play Deep Dive' },
-  ripple: { share: '/art/share/ripple.jpg', name: 'Ripple', url: 'https://ripple.fewerlabs.dev/', art: '/media/ripple.webp', line: 'Tap ripples to push paper boats home. A calm puzzle.', cta: 'Play Ripple' },
-  maskbound: { share: '/art/share/maskbound.jpg', name: 'Maskbound', url: 'https://opengame.io/g/m44ptdarj9', art: '/media/maskbound.webp', line: 'A 3D fighting game where every fighter wears a living spirit mask.', cta: 'Play Maskbound' },
-  'air-riot': { share: '/art/share/air-riot.jpg', name: 'Air Riot', url: 'https://opengame.io/g/hv7xgk8bdp', art: '/media/air-riot.webp', line: 'Race eleven junkyard aircraft while rockets fly.', cta: 'Play Air Riot' },
+  ripple: { name: 'Ripple', url: 'https://ripple.fewerlabs.dev/', art: '/media/ripple.webp', line: 'Tap ripples to push paper boats home. A calm puzzle.', cta: 'Play Ripple' },
+  maskbound: { name: 'Maskbound', url: 'https://opengame.io/g/m44ptdarj9', art: '/media/maskbound.webp', line: 'A 3D fighting game where every fighter wears a living spirit mask.', cta: 'Play Maskbound' },
+  'air-riot': { name: 'Air Riot', url: 'https://opengame.io/g/hv7xgk8bdp', art: '/media/air-riot.webp', line: 'Race eleven junkyard aircraft while rockets fly.', cta: 'Play Air Riot' },
   helpwren: { name: 'Helpwren', url: 'https://helpwren.fewerlabs.dev/', line: 'Live chat, tickets and a help center you host yourself, with no per-seat pricing.', cta: 'See Helpwren' },
   docent: { name: 'Docent', url: 'https://github.com/whytepeter/docent', line: 'An AI guide to any codebase, citing the real code.', cta: 'See Docent on GitHub' },
   'v-tour-guide': { name: 'v-tour-guide', url: 'https://github.com/whytepeter/v-tour-guide', line: 'Product tours and onboarding for Vue 3 and Nuxt apps.', cta: 'See v-tour-guide on GitHub' },
@@ -24,7 +24,7 @@ export const PRODUCTS = {
 };
 
 /** The fields a post has, besides its slug. All are strings; an unused one is ''. */
-export const FIELDS = ['title', 'description', 'date', 'updated', 'product', 'image', 'imageAlt', 'phrase', 'body'];
+export const FIELDS = ['title', 'description', 'date', 'updated', 'product', 'image', 'imageAlt', 'phrase', 'cover', 'body'];
 /** Where pictures uploaded in the admin are served. The build copies them there from Firebase Storage. */
 export const PICTURES = '/blog/img/';
 
@@ -85,6 +85,11 @@ const renderer = {
     if (depth === 2) toc.push({ id, html });
     return `<h${depth} id="${id}">${html}</h${depth}>\n`;
   },
+  // Eight or more short items, such as a word list, sit side by side as tiles instead of one long column.
+  list(token) {
+    if (token.ordered || token.items.length < 8 || token.items.some(i => i.text.length > 26 || i.text.includes('\n'))) return false;
+    return `<ul class="words">\n${token.items.map(i => this.listitem(i)).join('')}</ul>\n`;
+  },
   image({ href, text }) {
     const { width, height } = sizeOf(href);
     return `<img src="${esc(href)}" alt="${esc(text)}" width="${width}" height="${height}" loading="lazy" />`;
@@ -100,7 +105,7 @@ export const frameOf = home => ({
   footer: need(home.match(/  <footer>[\s\S]*?<\/footer>\n/)?.[0], 'no footer in index.html'),
 });
 
-const shell = ({ frame, path, title, description, image, size, imageAlt, type = 'website', extra = '', data, head, body }) => `<!doctype html>
+const shell = ({ frame, path, title, description, image, size, imageAlt, type = 'website', extra = '', data, head, body, wide = false }) => `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -145,8 +150,8 @@ ${frame.logo}
   </header>
 
   <main id="doc">
-    <div class="doc-head">
-      <div class="doc-in">
+    <div class="doc-head${type === 'article' ? ' has-cover' : ''}">
+      <div class="doc-in${wide ? ' wide' : ''}">
 ${head}
       </div>
     </div>
@@ -169,31 +174,46 @@ ${p.art ? `          <img src="${p.art}" alt="${p.name}" width="${sizeOf(p.art).
           </div>
         </aside>
 `;
+const when = p => `<time datetime="${p.date}">${niceDate(p.date)}</time>, ${p.minutes} min read`;
+/** The cover, at the size the page needs. Cards leave its alt empty: the title beside it says the same thing. */
+const picture = (p, sizesAttr, alt = '', eager = false) => `<img src="${p.picture}" ${p.small ? `srcset="${p.small} 640w, ${p.large} 1200w" sizes="${sizesAttr}" ` : ''}alt="${esc(alt)}" width="${p.size.width}" height="${p.size.height}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} />`;
 const card = p => `          <li><a href="/blog/${p.slug}">
+            ${picture(p, '(max-width: 640px) 90vw, (max-width: 1000px) 45vw, 330px')}
             <strong>${esc(p.title)}</strong>
             <span>${esc(p.description)}</span>
-            <time datetime="${p.date}">${niceDate(p.date)}</time>
+            <small>${when(p)}</small>
           </a></li>
 `;
+const newest = p => `        <a class="newest" href="/blog/${p.slug}">
+          ${picture(p, '(max-width: 860px) 90vw, 600px', '', true)}
+          <div>
+            <h2>${esc(p.title)}</h2>
+            <p>${esc(p.description)}</p>
+            <small>${when(p)}</small>
+          </div>
+        </a>
+`;
 
-/** The picture shown when a post is shared, and listed in the sitemap. */
-export const pictureOf = p => p.image || PRODUCTS[p.product]?.share || '/og.png';
-/** Every picture a post's page shows, so the build can check and measure them first. */
+/** The words drawn on a post's cover. */
+export const coverWords = p => (p.cover || '').split(',').map(w => w.trim()).filter(Boolean);
+/** The pictures a post's text and product card show, so the build can check and measure them first. */
 export const imagesOf = p => {
-  const found = ['/og.png', pictureOf(p), PRODUCTS[p.product]?.art].filter(Boolean);
+  const found = [PRODUCTS[p.product]?.art].filter(Boolean);
   marked.walkTokens(marked.lexer(p.body), t => { if (t.type === 'image') found.push(t.href); });
   return [...new Set(found)];
 };
+/** A post ready for the pages below. `cover` is { picture, size } and, when it was drawn for the post, { small, large }. */
+export function present(p, cover) {
+  const product = PRODUCTS[p.product], words = coverWords(p);
+  return { ...p, ...cover, updated: p.updated || p.date, minutes: Math.max(1, Math.round(p.body.split(/\s+/).length / 220)),
+    alt: p.imageAlt || (words.length && !p.image ? `Tiles that read ${words.join(', ')}` : product?.art ? `${product.name} on screen` : product?.name || 'Fewer Labs') };
+}
 
-/** One post's page. `posts` are the published ones, for "Read next". `site` is { frame, sizeOf }, for this and the pages below. */
-export function postPage(post, posts, { frame, sizeOf: measure }) {
+/** One post's page. `posts` are the published ones, for "Read next"; all come from present(). `site` is { frame, sizeOf }. */
+export function postPage(p, posts, { frame, sizeOf: measure }) {
   sizeOf = measure;
-  const p = { ...post, updated: post.updated || post.date };
   const path = `/blog/${p.slug}`;
   const product = PRODUCTS[p.product];
-  const image = pictureOf(p);
-  const size = sizeOf(image);
-  const imageAlt = p.imageAlt || product?.name || 'Fewer Labs';
   used = new Set(['doc', 'logo', 'more', 'contents']);
   toc = [];
   const html = markdown.parse(p.body);
@@ -204,11 +224,11 @@ ${toc.map(h => `            <li><a href="#${h.id}">${h.html.replace(/<[^>]+>/g, 
 `;
   const more = posts.filter(o => o.slug !== p.slug).sort((a, b) => (b.product === p.product) - (a.product === p.product)).slice(0, 3);
   return shell({
-    frame, path, title: p.title, description: p.description, image, size, imageAlt, type: 'article',
+    frame, path, title: p.title, description: p.description, image: p.picture, size: p.size, imageAlt: p.alt, type: 'article', wide: true,
     extra: `  <meta property="article:published_time" content="${p.date}" />\n  <meta property="article:modified_time" content="${p.updated}" />\n`,
     data: { '@context': 'https://schema.org', '@graph': [
       { '@type': 'BlogPosting', headline: p.title, description: p.description, datePublished: p.date, dateModified: p.updated,
-        image: { '@type': 'ImageObject', url: SITE + image, ...size }, wordCount: html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length,
+        image: { '@type': 'ImageObject', url: SITE + p.picture, ...p.size }, wordCount: html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length,
         mainEntityOfPage: SITE + path, author: org, publisher: { '@id': org['@id'] }, inLanguage: 'en',
         ...(product && { about: { '@type': 'Thing', name: product.name, url: product.url } }) },
       { '@type': 'BreadcrumbList', itemListElement: [['Home', `${SITE}/`], ['Blog', `${SITE}/blog`], [p.title, SITE + path]]
@@ -216,10 +236,13 @@ ${toc.map(h => `            <li><a href="#${h.id}">${h.html.replace(/<[^>]+>/g, 
     ] },
     head: `        <p class="crumb"><a href="/">Home</a> / <a href="/blog">Blog</a></p>
         <h1>${esc(p.title)}</h1>
-        <p>By <a href="/about">Fewer Labs</a>, <time datetime="${p.updated}">${p.updated === p.date ? '' : 'updated '}${niceDate(p.updated)}</time></p>`,
-    body: `      <article class="doc-in post">
-${contents}${html}${product ? promo(product) : ''}      </article>
-${more.length ? `      <nav class="doc-in" aria-labelledby="more"><h2 id="more">Read next</h2>
+        <p>By <a href="/about">Fewer Labs</a>, <time datetime="${p.updated}">${p.updated === p.date ? '' : 'updated '}${niceDate(p.updated)}</time>, ${p.minutes} min read</p>`,
+    body: `      <div class="cover">${picture(p, '(max-width: 1100px) 90vw, 976px', p.alt, true)}</div>
+      <div class="doc-in wide read${contents ? '' : ' plain'}">
+${contents}        <article class="post">
+${html}${product ? promo(product) : ''}        </article>
+      </div>
+${more.length ? `      <nav class="doc-in wide more" aria-labelledby="more"><h2 id="more">Read next</h2>
         <ul class="posts">
 ${more.map(card).join('')}        </ul>
       </nav>
@@ -229,12 +252,12 @@ ${more.map(card).join('')}        </ul>
 
 const blogLine = 'Word lists, game ideas and notes on the browser games and open-source tools we make at Fewer Labs.';
 export const blogPage = (posts, { frame, sizeOf }) => shell({
-    frame, path: '/blog', title: 'Blog: word lists and game ideas | Fewer Labs', description: blogLine, image: '/og.png', size: sizeOf('/og.png'), imageAlt: 'Fewer Labs',
+  frame, path: '/blog', wide: true, title: 'Blog: word lists and game ideas | Fewer Labs', description: blogLine, image: '/og.png', size: sizeOf('/og.png'), imageAlt: 'Fewer Labs',
   data: { '@context': 'https://schema.org', '@type': 'Blog', name: 'Fewer Labs blog', url: `${SITE}/blog`, publisher: org,
     blogPost: posts.map(p => ({ '@type': 'BlogPosting', headline: p.title, url: `${SITE}/blog/${p.slug}`, datePublished: p.date })) },
   head: `        <h1>Blog</h1>\n        <p>${blogLine}</p>`,
-  body: `      <div class="doc-in">
-${posts.length ? `        <ul class="posts">\n${posts.map(card).join('')}        </ul>` : '        <p>The first post is on its way.</p>'}
+  body: `      <div class="doc-in wide">
+${posts.length ? newest(posts[0]) : '        <p>The first post is on its way.</p>'}${posts.length > 1 ? `        <ul class="posts">\n${posts.slice(1).map(card).join('')}        </ul>` : ''}
       </div>`,
 });
 
@@ -288,7 +311,7 @@ export function sitemap(posts, old) {
   const changed = p => p.updated || p.date;
   const pages = [...['/', '/about', '/contact', '/privacy'].map(p => [p, kept(p)]),
     ...(posts.length ? [['/blog', posts.map(changed).sort().at(-1)]] : []),
-    ...posts.map(p => [`/blog/${p.slug}`, changed(p), pictureOf(p)])];
+    ...posts.map(p => [`/blog/${p.slug}`, changed(p), p.picture])];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${pages.map(([p, d, img]) => `  <url>\n    <loc>${SITE}${p}</loc>\n    <lastmod>${d}</lastmod>\n${img ? `    <image:image><image:loc>${SITE}${img}</image:loc></image:image>\n` : ''}  </url>\n`).join('')}</urlset>

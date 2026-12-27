@@ -23,10 +23,10 @@ service cloud.firestore {
     function goodPost(d) {
       return text(d, 'title', 300) && text(d, 'description', 1000) && text(d, 'date', 10) && text(d, 'updated', 10)
         && text(d, 'product', 40) && text(d, 'image', 300) && text(d, 'imageAlt', 300)
-        && text(d, 'phrase', 200) && text(d, 'body', 500000);
+        && text(d, 'phrase', 200) && text(d, 'cover', 300) && text(d, 'body', 500000);
     }
     function fields() {
-      return ['title', 'description', 'date', 'updated', 'product', 'image', 'imageAlt', 'phrase', 'body'];
+      return ['title', 'description', 'date', 'updated', 'product', 'image', 'imageAlt', 'phrase', 'cover', 'body'];
     }
 
     // Lets the CMS tell "you are signed in but not an admin" from a fault. Nobody can write here.

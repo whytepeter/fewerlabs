@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { advice, hasPhrase, outline, sitePath, updatedFor } from '../seo.mjs';
 
 const good = {
-  slug: 'test-phrase-words', phrase: 'test phrase words', title: 'Test phrase words for checking the editor', product: 'draw-am', image: '', date: '2027-01-05', updated: '',
+  slug: 'test-phrase-words', phrase: 'test phrase words', title: 'Test phrase words for checking the editor', product: 'draw-am', image: '', cover: 'one, two, three, four', date: '2027-01-05', updated: '',
   description: 'A throwaway description that is long enough to pass the check on its length here.',
   body: 'These test phrase words are [in Draw Am](https://www.drawam.app/) and [here](/blog/other).\n\n## One\n\n### Two\n\n![A cat](/art/a.webp)\n',
 };
@@ -14,6 +14,7 @@ test('a good post passes everything', () => assert.deepEqual(failing(), []));
 test('each problem is named', () => {
   const one = (more, words) => { const f = failing(more); assert.equal(f.length, 1, f.join('|')); assert.match(f[0], words); };
   one({ phrase: '' }, /search phrase/);
+  one({ cover: 'one, two' }, /cover/);
   one({ slug: 'something-else' }, /address/);
   one({ title: 'Test phrase words' }, /30 and 60/);
   one({ description: 'Short' }, /description/);

@@ -1,5 +1,6 @@
 /**
- * The CMS on this computer: `npm run cms` starts the Firebase emulators and then this server, on http://localhost:5197/admin.
+ * The CMS on this computer: `npm run cms` starts the Firebase emulators and then this server, on http://localhost:5197.
+ * The CMS itself is the Blog page in the Draw Am admin, which finds these emulators when it runs in development.
  * It serves dist/ the way Vercel does, and stands in for the deploy hook: publishing rebuilds the site here.
  * Everything is thrown away when it stops.
  */
@@ -33,7 +34,7 @@ createServer(async (req, res) => {
   const { pathname } = new URL(req.url, 'http://localhost');
   if (req.method === 'POST' && pathname === '/deploy') { building = building.then(run); return res.writeHead(201).end(); }
   for (const rule of headers) if (new RegExp(`^${rule.source}$`).test(pathname))
-    for (const { key, value } of rule.headers) res.setHeader(key, value.replace('connect-src', 'connect-src http://127.0.0.1:*').replace('img-src', 'img-src http://127.0.0.1:*').replace('frame-src', 'frame-src http://127.0.0.1:*'));
+    for (const { key, value } of rule.headers) res.setHeader(key, value.replace('img-src', 'img-src http://127.0.0.1:*').replace('frame-ancestors', 'frame-ancestors http://localhost:5174 http://localhost:5185'));
   await building;
   const path = decodeURIComponent(pathname).replace(/\/$/, '');
   for (const name of extname(path) ? [path] : [`${path}.html`, `${path}/index.html`]) {
@@ -44,4 +45,4 @@ createServer(async (req, res) => {
   const slug = path.match(/^\/blog\/([^/]+)$/)?.[1];
   if (slug) { req.url = `/api/moved?slug=${encodeURIComponent(slug)}`; return moved(req, res); }
   res.writeHead(404, { 'content-type': TYPES['.html'] }).end(await readFile(new URL('404.html', dist)));
-}).listen(PORT, '127.0.0.1', () => console.log(`\nCMS: http://localhost:${PORT}/admin   (Ctrl+C to stop)\n`));
+}).listen(PORT, '127.0.0.1', () => console.log(`\nSite: http://localhost:${PORT}   (Ctrl+C to stop)\n`));

@@ -7,7 +7,7 @@ import { deleteObject, getBytes, getMetadata, listAll, ref, updateMetadata, uplo
 
 const rules = f => readFileSync(new URL(`../../firebase/${f}`, import.meta.url), 'utf8');
 const BUCKET = 'gs://demo-fewerlabs-blog.appspot.com';
-const post = { title: 'Test', description: 'Test.', date: '2027-01-05', updated: '', product: '', image: '', imageAlt: '', phrase: '', body: 'Test' };
+const post = { title: 'Test', description: 'Test.', date: '2027-01-05', updated: '', product: '', image: '', imageAlt: '', phrase: '', cover: '', body: 'Test' };
 const draft = (more = {}) => ({ ...post, savedAt: serverTimestamp(), ...more });
 const live = (more = {}) => ({ ...post, version: 'v1', publishedAt: serverTimestamp(), ...more });
 const png = new Uint8Array([137, 80, 78, 71]);
