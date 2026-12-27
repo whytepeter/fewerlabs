@@ -5,9 +5,8 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     function admin() {
-      return request.auth != null
-        && request.auth.token.email_verified == true
-        && firestore.exists(/databases/(default)/documents/admins/$(request.auth.token.email.lower()));
+      // Signed in to the Draw Am admin; see firestore.rules.
+      return request.auth != null && request.auth.token.get('blogAdmin', false) == true;
     }
 
     match /blog/img/{name} {

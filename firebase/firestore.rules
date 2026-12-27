@@ -1,7 +1,7 @@
 rules_version = '2';
 
-// The fewerlabs.dev blog.
-//   admins/{email}     who may use the CMS. Added by hand in the Firebase console; the document can be empty
+// The fewerlabs.dev blog. An admin is someone signed in to the Draw Am admin as an owner or admin: its server hands out
+// the `blogAdmin` pass.
 //   posts/{slug}       the copy being written. Admins only, so nobody else can read a draft
 //   published/{slug}   the copy that is on the site. Anyone can read it, and the site build does
 //   redirects/{slug}   where a post went when its address changed. Anyone can read it
@@ -9,9 +9,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function admin() {
-      return request.auth != null
-        && request.auth.token.email_verified == true
-        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email.lower()));
+      return request.auth != null && request.auth.token.get('blogAdmin', false) == true;
     }
     function text(d, field, max) {
       return d[field] is string && d[field].size() <= max;
@@ -27,11 +25,6 @@ service cloud.firestore {
     }
     function fields() {
       return ['title', 'description', 'date', 'updated', 'product', 'image', 'imageAlt', 'phrase', 'cover', 'generator', 'body'];
-    }
-
-    // Lets the CMS tell "you are signed in but not an admin" from a fault. Nobody can write here.
-    match /admins/{email} {
-      allow get: if request.auth != null && request.auth.token.email.lower() == email;
     }
 
     match /posts/{slug} {

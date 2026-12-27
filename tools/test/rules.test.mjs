@@ -16,11 +16,12 @@ const file = { contentType: 'image/png' };
 let env, admin, outsiders;
 before(async () => {
   env = await initializeTestEnvironment({ projectId: 'demo-fewerlabs-blog', firestore: { rules: rules('firestore.rules') }, storage: { rules: rules('storage.rules') } });
-  admin = env.authenticatedContext('owner', { email: 'Owner@example.com', email_verified: true });
+  admin = env.authenticatedContext('drawam:1', { blogAdmin: true });
   outsiders = {
     'signed out': env.unauthenticatedContext(),
     'another Google account': env.authenticatedContext('other', { email: 'other@example.com', email_verified: true }),
-    'the owner\u2019s email, not verified': env.authenticatedContext('fake', { email: 'owner@example.com', email_verified: false }),
+    'a pass that says no': env.authenticatedContext('fake', { blogAdmin: false }),
+    'a pass with words in it': env.authenticatedContext('words', { blogAdmin: 'true' }),
     'an anonymous player': env.authenticatedContext('player'),
   };
 });
@@ -28,7 +29,6 @@ beforeEach(async () => {
   await env.clearFirestore();
   await env.withSecurityRulesDisabled(async c => {
     const db = c.firestore(), files = c.storage(BUCKET);
-    await setDoc(doc(db, 'admins/owner@example.com'), {});
     await setDoc(doc(db, 'posts/a-draft'), post);
     await setDoc(doc(db, 'published/a-post'), post);
     await setDoc(doc(db, 'settings/publish'), { hook: 'secret' });
@@ -41,7 +41,7 @@ after(() => env.cleanup());
 const db = c => c.firestore();
 const pic = (c, name) => ref(c.storage(BUCKET), `blog/img/${name}`);
 
-for (const who of ['signed out', 'another Google account', 'the owner\u2019s email, not verified', 'an anonymous player']) {
+for (const who of ['signed out', 'another Google account', 'a pass that says no', 'a pass with words in it', 'an anonymous player']) {
   test(`${who}: reads what is published and nothing else`, async () => {
     const c = outsiders[who];
     await assertSucceeds(getDoc(doc(db(c), 'published/a-post')));
@@ -49,7 +49,6 @@ for (const who of ['signed out', 'another Google account', 'the owner\u2019s ema
     await assertFails(getDoc(doc(db(c), 'posts/a-draft')));
     await assertFails(getDocs(collection(db(c), 'posts')));
     await assertFails(getDoc(doc(db(c), 'settings/publish')));
-    await assertFails(getDocs(collection(db(c), 'admins')));
     await assertFails(getBytes(pic(c, 'draft.png')));
     await assertFails(getMetadata(pic(c, 'draft.png')));
     await assertFails(listAll(ref(c.storage(BUCKET), 'blog/img')));
@@ -64,7 +63,7 @@ for (const who of ['signed out', 'another Google account', 'the owner\u2019s ema
     await assertFails(deleteDoc(doc(db(c), 'published/a-post')));
     await assertFails(setDoc(doc(db(c), 'redirects/a-post'), { to: 'elsewhere' }));
     await assertFails(setDoc(doc(db(c), 'settings/publish'), { hook: 'x' }));
-    await assertFails(setDoc(doc(db(c), 'admins/other@example.com'), {}));
+    await assertFails(setDoc(doc(db(c), 'anything/else'), {}));
     await assertFails(uploadBytes(pic(c, 'new.png'), png, file));
     await assertFails(updateMetadata(pic(c, 'draft.png'), { customMetadata: { published: 'true' } }));
     await assertFails(deleteObject(pic(c, 'live.png')));

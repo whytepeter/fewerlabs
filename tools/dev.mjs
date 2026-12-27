@@ -21,13 +21,12 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
 const run = () => new Promise(done => spawn(process.execPath, [new URL('build.mjs', import.meta.url).pathname], { stdio: 'inherit' }).on('exit', done));
 let building = run();
 
-// The test owner may use the CMS, and the deploy hook points back here. "Bearer owner" skips the rules on the emulator only.
+// The deploy hook points back here. "Bearer owner" skips the rules on the emulator only.
 const seed = async (path, fields) => {
   const res = await fetch(`${cms.emulators.firestore}/v1/projects/${cms.projectId}/databases/(default)/documents/${path}`,
     { method: 'PATCH', headers: { authorization: 'Bearer owner', 'content-type': 'application/json' }, body: JSON.stringify({ fields }) });
   if (!res.ok) throw new Error(`could not prepare ${path}: ${res.status}`);
 };
-await seed('admins/owner@example.com', {});
 await seed('settings/publish', { hook: { stringValue: `http://localhost:${PORT}/deploy` } });
 
 createServer(async (req, res) => {

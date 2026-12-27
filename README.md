@@ -72,14 +72,14 @@ permanent redirect. Unpublishing takes the post off the site, the sitemap and th
 Use a Firebase project of its own. The rules here would replace the rules of any project they are deployed to.
 
 1. In the Firebase console, create the project and move it to the Blaze plan, which Storage needs. Small use stays free; set a budget alert.
-2. Authentication: turn on Google. Under Settings > Authorised domains, add `admin.drawam.app` and `admin-staging.drawam.app`.
+2. Open Authentication and press Get started. No sign-in method needs turning on: Draw Am's server vouches for its admins.
 3. Create Firestore and Storage.
-4. Deploy the rules. Say yes when it asks to let Storage read Firestore.
+4. Deploy the rules.
    ```bash
    firebase deploy --only firestore:rules,storage --config firebase/firebase.json --project PROJECT_ID
    ```
-5. In Firestore, start a collection called `admins`. Add a document whose ID is your Google address, in lower case. It needs no fields.
-   Anyone listed there can write; nobody can add to the list from the admin.
+5. Give Draw Am's API a key for this project, as `BLOG_SERVICE_ACCOUNT`. The steps are in the Draw Am repo's `DEPLOY.md`, under
+   "The fewerlabs.dev blog". Its owners and admins can then write here without another sign-in; reviewers can't.
 6. Push this repo with `firebase/web-config.json` still empty. The site then builds from the Markdown files, so live posts stay up.
    Check a Vercel preview first.
 7. Add a web app to the Firebase project and copy its settings into `apps/admin/src/features/blog/config.ts` in the Draw Am repo.
@@ -120,8 +120,8 @@ npm run test:rules     # who may read and write
 npm run test:publish   # from Firebase to finished pages, with redirects
 ```
 
-With `npm run cms` running, start the Draw Am admin in development and open its Blog page. "Test owner" signs in without
-Google. Publishing there rebuilds only your local copy, and everything is thrown away when it stops.
+With `npm run cms` running, start the Draw Am admin in development and open its Blog page. The emulators
+let it straight in. Publishing there rebuilds only your local copy, and everything is thrown away when it stops.
 
 `tools/render.mjs` is the only code that draws a post. The build uses it, and so does `preview/`, the page the admin shows in a
 frame. A new kind of block needs a change there and in the admin's `features/blog/editor/`.
