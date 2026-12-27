@@ -84,3 +84,12 @@ test('links to our games say which post they are in', () => {
   assert.match(html, /href="https:\/\/www\.drawam\.app\/daily\?utm_source=fewerlabs&amp;utm_medium=blog&amp;utm_campaign=a-test"/);
   assert.match(html, /href="https:\/\/example\.com\/"/);
 });
+
+test('a chat block can be copied and sent, and an answers block starts closed', () => {
+  const html = postPage({ ...post, body: '```chat\nPick <1> & go 😈\n```\n\n```answers\n1. Yes\n```\n\n```js\nx\n```' }, [post], site);
+  assert.match(html, /<p class="msg">Pick &lt;1&gt; &amp; go 😈<\/p>/);
+  assert.match(html, /wa\.me\/\?text=Pick%20%3C1%3E%20%26%20go%20%F0%9F%98%88"/);
+  assert.match(html, /<details class="chat"><summary>Show the answers/);
+  assert.match(html, /<script>\(function runCopying/);
+  assert.match(html, /<code class="language-js">/);
+});

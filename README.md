@@ -53,7 +53,7 @@ fetched from Firebase while someone reads.
 ### Writing a post
 
 1. **New post.** Type the title, the description under it, and the text. `/` opens the blocks: headings, lists, pictures,
-   YouTube videos, notes, tips, warnings, tables, quotes and code. Select words to format or link them; the link box finds
+   YouTube videos, WhatsApp messages, hidden answers, notes, tips, warnings, tables, quotes and code. Select words to format or link them; the link box finds
    our products and posts by name. The dots beside a block move it, change its kind or delete it.
 2. The panel has the rest. The **slug** is made from the title. **Words on the cover** draws the cover, or upload your own
    (1200 x 630 or more). **Search phrase** is the Google search the post is for.
@@ -108,6 +108,7 @@ cover: jollof rice, danfo, owambe, dramatic slap
 
 The file name is the slug. `product` is one of `PRODUCTS` in `tools/render.mjs`. Optional: `updated`, `image`, `imageAlt`,
 `generator: true` and `draft: true`. A YouTube link on a line of its own shows as the video. `> [!NOTE]`, `> [!TIP]` and `> [!WARNING]` start a box.
+A code block marked `chat` becomes a message with Copy and Send on WhatsApp buttons. One marked `answers` stays closed until it is tapped.
 
 ### Working on the blog
 
