@@ -33,7 +33,8 @@ export function ramp(...steps) {
  * Draws only while the canvas is on screen.
  */
 export function createStage(canvas, { frame, size, fov = 28, shadows = true }) {
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' })
+  // No real graphics chip: refuse, so the page shows the still picture instead of a scene that freezes it.
+  const renderer = new THREE.WebGLRenderer({ canvas, failIfMajorPerformanceCaveat: true, alpha: true, antialias: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 800 ? 1.75 : 2))
   renderer.shadowMap.enabled = shadows
   renderer.shadowMap.type = THREE.PCFShadowMap

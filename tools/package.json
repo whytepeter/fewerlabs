@@ -6,6 +6,7 @@
     "blog": "node blog.mjs"
   },
   "dependencies": {
+    "image-size": "^2.0.0",
     "marked": "^16.0.0"
   }
 }

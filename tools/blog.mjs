@@ -1,11 +1,12 @@
 /**
- * Builds the blog: blog/posts/<slug>.md -> blog/<slug>.html, plus blog/index.html, blog/feed.xml and
- * sitemap.xml. Run `npm run blog` in tools/ after changing a post, then commit what it writes.
+ * Builds the blog: blog/posts/<slug>.md -> blog/<slug>.html, plus blog/index.html, blog/feed.xml, 404.html,
+ * sitemap.xml and the latest posts on index.html. Run `npm run blog` in tools/ after changing a post, then commit what it writes.
  * The header logo and the footer come from index.html, so the blog always matches the homepage.
  */
 import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { marked } from 'marked';
+import { imageSize } from 'image-size';
 
 const SITE = 'https://fewerlabs.dev';
 const root = new URL('../', import.meta.url);
@@ -17,12 +18,12 @@ const fail = msg => { console.error(`blog: ${msg}`); process.exit(1); };
 
 // What a post can promote, set with `product:` in its front matter.
 const PRODUCTS = {
-  'draw-am': { name: 'Draw Am', url: 'https://www.drawam.app/', art: '/art/draw-am.webp', line: 'Draw and guess with your friends. Share a link and start; there’s no sign-up.', cta: 'Play Draw Am' },
-  'street-clash': { name: 'Street Clash', url: 'https://streetclash.fewerlabs.dev/', art: '/art/street-clash.webp', line: 'Jetpack gunfights on Lagos streets, with other players.', cta: 'Play Street Clash' },
+  'draw-am': { share: '/art/share/draw-am.jpg', name: 'Draw Am', url: 'https://www.drawam.app/', art: '/art/draw-am.webp', line: 'Draw and guess with your friends. Share a link and start; there’s no sign-up.', cta: 'Play Draw Am' },
+  'street-clash': { share: '/art/share/street-clash.jpg', name: 'Street Clash', url: 'https://streetclash.fewerlabs.dev/', art: '/art/street-clash.webp', line: 'Jetpack gunfights on Lagos streets, with other players.', cta: 'Play Street Clash' },
   'deep-dive': { name: 'Deep Dive', url: 'https://deepdive.fewerlabs.dev/', art: '/media/deep-dive.webp', line: 'Dive a darkening trench with one button.', cta: 'Play Deep Dive' },
-  ripple: { name: 'Ripple', url: 'https://ripple.fewerlabs.dev/', art: '/media/ripple.webp', line: 'Tap ripples to push paper boats home. A calm puzzle.', cta: 'Play Ripple' },
-  maskbound: { name: 'Maskbound', url: 'https://opengame.io/g/m44ptdarj9', art: '/media/maskbound.webp', line: 'A 3D fighting game where every fighter wears a living spirit mask.', cta: 'Play Maskbound' },
-  'air-riot': { name: 'Air Riot', url: 'https://opengame.io/g/hv7xgk8bdp', art: '/media/air-riot.webp', line: 'Race eleven junkyard aircraft while rockets fly.', cta: 'Play Air Riot' },
+  ripple: { share: '/art/share/ripple.jpg', name: 'Ripple', url: 'https://ripple.fewerlabs.dev/', art: '/media/ripple.webp', line: 'Tap ripples to push paper boats home. A calm puzzle.', cta: 'Play Ripple' },
+  maskbound: { share: '/art/share/maskbound.jpg', name: 'Maskbound', url: 'https://opengame.io/g/m44ptdarj9', art: '/media/maskbound.webp', line: 'A 3D fighting game where every fighter wears a living spirit mask.', cta: 'Play Maskbound' },
+  'air-riot': { share: '/art/share/air-riot.jpg', name: 'Air Riot', url: 'https://opengame.io/g/hv7xgk8bdp', art: '/media/air-riot.webp', line: 'Race eleven junkyard aircraft while rockets fly.', cta: 'Play Air Riot' },
   helpwren: { name: 'Helpwren', url: 'https://helpwren.fewerlabs.dev/', line: 'Live chat, tickets and a help center you host yourself, with no per-seat pricing.', cta: 'See Helpwren' },
   docent: { name: 'Docent', url: 'https://github.com/whytepeter/docent', line: 'An AI guide to any codebase, citing the real code.', cta: 'See Docent on GitHub' },
   'v-tour-guide': { name: 'v-tour-guide', url: 'https://github.com/whytepeter/v-tour-guide', line: 'Product tours and onboarding for Vue 3 and Nuxt apps.', cta: 'See v-tour-guide on GitHub' },
@@ -47,11 +48,33 @@ function parse(slug, src) {
   return { slug, ...meta, updated: meta.updated || meta.date, body: m[2], draft: meta.draft === 'true' };
 }
 
+/** The width and height of a picture in this repo, so pages keep their place while it loads. */
+const sizes = new Map();
+const sizeOf = async src => {
+  if (!sizes.has(src)) {
+    if (!existsSync(new URL(`.${src}`, root))) fail(`${src} does not exist`);
+    const { width, height } = imageSize(await readFile(new URL(`.${src}`, root)));
+    sizes.set(src, { width, height });
+  }
+  return sizes.get(src);
+};
+
+let used; // heading ids on the page being built
+let toc; // its ## headings
 const idOf = text => text.toLowerCase().replace(/<[^>]+>|&[^;]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const renderer = {
   heading({ tokens, depth }) {
     const html = this.parser.parseInline(tokens);
-    return `<h${depth} id="${idOf(html)}">${html}</h${depth}>\n`;
+    const base = idOf(html) || 'section';
+    let id = base;
+    for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
+    used.add(id);
+    if (depth === 2) toc.push({ id, html });
+    return `<h${depth} id="${id}">${html}</h${depth}>\n`;
+  },
+  image({ href, text }) {
+    const { width, height } = sizes.get(href);
+    return `<img src="${esc(href)}" alt="${esc(text)}" width="${width}" height="${height}" loading="lazy" />`;
   },
 };
 marked.use({ renderer });
@@ -62,24 +85,26 @@ const home = await read('index.html');
 const logo = home.match(/  <svg width="0" height="0"[\s\S]*?<\/svg>\n/)?.[0] ?? fail('no logo symbol in index.html');
 const footer = home.match(/  <footer>[\s\S]*?<\/footer>\n/)?.[0] ?? fail('no footer in index.html');
 
-const shell = ({ path, title, description, image, type = 'website', extra = '', data, head, body }) => `<!doctype html>
+const shell = ({ path, title, description, image, size, imageAlt, type = 'website', extra = '', data, head, body }) => `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}" />
-  <link rel="canonical" href="${SITE}${path}" />
-  <meta name="robots" content="index, follow, max-image-preview:large" />
+${path ? `  <link rel="canonical" href="${SITE}${path}" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />` : '  <meta name="robots" content="noindex" />'}
   <meta name="theme-color" content="#2c68ee" />
   <meta name="color-scheme" content="light" />
 
   <meta property="og:type" content="${type}" />
   <meta property="og:site_name" content="Fewer Labs" />
-  <meta property="og:url" content="${SITE}${path}" />
-  <meta property="og:title" content="${esc(title)}" />
+${path ? `  <meta property="og:url" content="${SITE}${path}" />\n` : ''}  <meta property="og:title" content="${esc(title)}" />
   <meta property="og:description" content="${esc(description)}" />
   <meta property="og:image" content="${SITE}${image}" />
+  <meta property="og:image:width" content="${size.width}" />
+  <meta property="og:image:height" content="${size.height}" />
+  <meta property="og:image:alt" content="${esc(imageAlt)}" />
 ${extra}  <meta name="twitter:card" content="summary_large_image" />
 
   <link rel="icon" href="/fewerlabs-mark.svg" type="image/svg+xml" />
@@ -90,10 +115,7 @@ ${extra}  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/site.css" />
 
-  <script type="application/ld+json">
-${json(data)}
-  </script>
-</head>
+${data ? `  <script type="application/ld+json">\n${json(data)}\n  </script>\n` : ''}</head>
 <body>
   <a class="skip" href="#doc">Skip to the content</a>
 ${logo}
@@ -125,7 +147,7 @@ ${footer}</body>
 const org = { '@type': 'Organization', '@id': `${SITE}/#org`, name: 'Fewer Labs', url: `${SITE}/`, logo: `${SITE}/icon-512.png` };
 
 const promo = p => `        <aside class="promo">
-${p.art ? `          <img src="${p.art}" alt="" loading="lazy" />\n` : ''}          <div>
+${p.art ? `          <img src="${p.art}" alt="${p.name}" width="${sizes.get(p.art).width}" height="${sizes.get(p.art).height}" loading="lazy" />\n` : ''}          <div>
             <p class="promo-name">${p.name}</p>
             <p>${p.line}</p>
             <a class="btn solid" href="${p.url}">${p.cta}</a>
@@ -147,27 +169,70 @@ const posts = all.filter(p => !p.draft).sort((a, b) => b.date.localeCompare(a.da
 for (const f of await readdir(new URL('blog/', root)))
   if (f.endsWith('.html') && f !== 'index.html' && !posts.some(p => `${p.slug}.html` === f)) await rm(new URL(`blog/${f}`, root));
 
-for (const p of posts) {
-  const path = `/blog/${p.slug}`;
-  const image = p.image || '/og.png';
-  if (!existsSync(new URL(`.${image}`, root))) fail(`${p.slug}.md: ${image} does not exist`);
+// Links between our own pages must lead somewhere, and every picture needs words for people who can't see it.
+const known = new Set(['/', '/about', '/contact', '/privacy', '/blog', '/blog/feed.xml', ...posts.map(p => `/blog/${p.slug}`)]);
+async function check(p) {
+  const pictures = [], links = [], tops = [];
+  marked.walkTokens(marked.lexer(p.body), t => {
+    if (t.type === 'image') pictures.push(t);
+    if (t.type === 'link') links.push(t.href);
+    if (t.type === 'heading') tops.push(t.depth);
+  });
+  const file = `${p.slug}.md`;
+  for (const { href, text } of pictures) {
+    if (!text) fail(`${file}: ${href} has no alt text`);
+    if (!href.startsWith('/')) fail(`${file}: ${href}: keep pictures in this repo and start the path with /`);
+    await sizeOf(href);
+  }
+  for (const href of links) {
+    const own = href.replace(SITE, '') || '/';
+    if (own.startsWith('/') && !known.has(own.split('#')[0] || '/')) fail(`${file}: ${href} is not a page on the site`);
+  }
+  tops.forEach((d, n) => { if (d > (tops[n - 1] ?? 1) + 1) fail(`${file}: a heading skips a level (from ${tops[n - 1] ?? 1} to ${d})`); });
   const product = PRODUCTS[p.product];
+  if (product && !links.some(l => l.startsWith(product.url.replace(/\/$/, '')))) console.warn(`blog: ${p.slug}: the text never links to ${product.name}`);
+  if (!p.phrase) return console.warn(`blog: ${p.slug}: no "phrase" (the Google search this post is for)`);
+  const words = p.phrase.toLowerCase().split(/\s+/);
+  const opening = p.body.split(/\n## /)[0];
+  for (const [where, text] of [['title', p.title], ['description', p.description], ['address', p.slug], ['opening', opening]])
+    if (!words.every(w => text.toLowerCase().includes(w))) console.warn(`blog: ${p.slug}: the ${where} doesn't use "${p.phrase}"`);
+}
+
+await sizeOf('/og.png');
+for (const p of posts) {
+  await check(p);
+  const path = `/blog/${p.slug}`;
+  const product = PRODUCTS[p.product];
+  if (product?.art) await sizeOf(product.art);
+  const image = p.image || product?.share || '/og.png';
+  const size = await sizeOf(image);
+  const imageAlt = p.imageAlt || product?.name || 'Fewer Labs';
+  p.picture = image;
+  used = new Set(['doc', 'logo', 'more', 'contents']);
+  toc = [];
+  const html = marked.parse(p.body);
+  const contents = toc.length < 4 ? '' : `        <nav class="toc" aria-labelledby="contents"><h2 id="contents">In this post</h2>
+          <ol>
+${toc.map(h => `            <li><a href="#${h.id}">${h.html.replace(/<[^>]+>/g, '')}</a></li>\n`).join('')}          </ol>
+        </nav>
+`;
   const more = posts.filter(o => o !== p).sort((a, b) => (b.product === p.product) - (a.product === p.product)).slice(0, 3);
   await write(`blog/${p.slug}.html`, shell({
-    path, title: p.title, description: p.description, image, type: 'article',
+    path, title: p.title, description: p.description, image, size, imageAlt, type: 'article',
     extra: `  <meta property="article:published_time" content="${p.date}" />\n  <meta property="article:modified_time" content="${p.updated}" />\n`,
     data: { '@context': 'https://schema.org', '@graph': [
-      { '@type': 'BlogPosting', headline: p.title, description: p.description, image: SITE + image, datePublished: p.date, dateModified: p.updated,
+      { '@type': 'BlogPosting', headline: p.title, description: p.description, datePublished: p.date, dateModified: p.updated,
+        image: { '@type': 'ImageObject', url: SITE + image, ...size }, wordCount: html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length,
         mainEntityOfPage: SITE + path, author: org, publisher: { '@id': org['@id'] }, inLanguage: 'en',
         ...(product && { about: { '@type': 'Thing', name: product.name, url: product.url } }) },
       { '@type': 'BreadcrumbList', itemListElement: [['Home', `${SITE}/`], ['Blog', `${SITE}/blog`], [p.title, SITE + path]]
         .map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) },
     ] },
-    head: `        <p class="crumb"><a href="/blog">Blog</a></p>
+    head: `        <p class="crumb"><a href="/">Home</a> / <a href="/blog">Blog</a></p>
         <h1>${esc(p.title)}</h1>
-        <p><time datetime="${p.updated}">${p.updated === p.date ? '' : 'Updated '}${niceDate(p.updated)}</time></p>`,
+        <p>By <a href="/about">Fewer Labs</a>, <time datetime="${p.updated}">${p.updated === p.date ? '' : 'updated '}${niceDate(p.updated)}</time></p>`,
     body: `      <article class="doc-in post">
-${marked.parse(p.body)}${product ? promo(product) : ''}      </article>
+${contents}${html}${product ? promo(product) : ''}      </article>
 ${more.length ? `      <nav class="doc-in" aria-labelledby="more"><h2 id="more">Read next</h2>
         <ul class="posts">
 ${more.map(card).join('')}        </ul>
@@ -178,15 +243,35 @@ ${more.map(card).join('')}        </ul>
 
 const blogLine = 'Word lists, game ideas and notes on the browser games and open-source tools we make at Fewer Labs.';
 await write('blog/index.html', shell({
-  path: '/blog', title: 'Blog | Fewer Labs', description: blogLine, image: '/og.png',
+  path: '/blog', title: 'Blog: word lists and game ideas | Fewer Labs', description: blogLine, image: '/og.png', size: await sizeOf('/og.png'), imageAlt: 'Fewer Labs',
   data: { '@context': 'https://schema.org', '@type': 'Blog', name: 'Fewer Labs blog', url: `${SITE}/blog`, publisher: org,
     blogPost: posts.map(p => ({ '@type': 'BlogPosting', headline: p.title, url: `${SITE}/blog/${p.slug}`, datePublished: p.date })) },
   head: `        <h1>Blog</h1>\n        <p>${blogLine}</p>`,
   body: `      <div class="doc-in">
-        <ul class="posts">
-${posts.map(card).join('')}        </ul>
+${posts.length ? `        <ul class="posts">\n${posts.map(card).join('')}        </ul>` : '        <p>The first post is on its way.</p>'}
       </div>`,
 }));
+
+await write('404.html', shell({
+  title: 'Page not found | Fewer Labs', description: 'This page doesn’t exist.', image: '/og.png', size: await sizeOf('/og.png'), imageAlt: 'Fewer Labs',
+  head: '        <h1>Page not found</h1>\n        <p>That address doesn’t lead anywhere. It may have moved.</p>',
+  body: `      <div class="doc-in">
+        <p>Try the <a href="/#games">games</a>, the <a href="/#tools">tools</a> or the <a href="/blog">blog</a>.</p>
+      </div>`,
+}));
+
+// The homepage links to the newest posts, which helps Google find them. With no posts there is no section.
+const spot = /<!-- posts -->[\s\S]*?<!-- \/posts -->/;
+if (!spot.test(home)) fail('index.html has lost its <!-- posts --> markers');
+await write('index.html', home.replace(spot, () => `<!-- posts -->${posts.length ? `
+    <section class="latest" aria-labelledby="l-h">
+      <div class="wrap">
+        <h2 id="l-h">From the blog</h2>
+        <ul class="posts">
+${posts.slice(0, 3).map(card).join('')}        </ul>
+      </div>
+    </section>
+    ` : ''}<!-- /posts -->`));
 
 const rfc = d => new Date(`${d}T09:00:00Z`).toUTCString();
 await write('blog/feed.xml', `<?xml version="1.0" encoding="UTF-8"?>
@@ -213,9 +298,9 @@ const old = await read('sitemap.xml');
 const kept = path => old.match(new RegExp(`<loc>${SITE}${path}</loc>\\s*<lastmod>([^<]+)`))?.[1] ?? fail(`sitemap.xml has no date for ${path}`);
 const pages = [...['/', '/about', '/contact', '/privacy'].map(p => [p, kept(p)]),
   ...(posts.length ? [['/blog', posts.map(p => p.updated).sort().at(-1)]] : []),
-  ...posts.map(p => [`/blog/${p.slug}`, p.updated])];
+  ...posts.map(p => [`/blog/${p.slug}`, p.updated, p.picture])];
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages.map(([p, d]) => `  <url>\n    <loc>${SITE}${p}</loc>\n    <lastmod>${d}</lastmod>\n  </url>\n`).join('')}</urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${pages.map(([p, d, img]) => `  <url>\n    <loc>${SITE}${p}</loc>\n    <lastmod>${d}</lastmod>\n${img ? `    <image:image><image:loc>${SITE}${img}</image:loc></image:image>\n` : ''}  </url>\n`).join('')}</urlset>
 `);
 console.log(`blog: ${posts.length} published, ${all.length - posts.length} draft`);
