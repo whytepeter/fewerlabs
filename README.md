@@ -47,12 +47,17 @@ title: What people see in Google, under 60 characters
 description: One or two sentences, under 160 characters
 date: 2027-01-05
 product: draw-am
+phrase: nigerian charades words
 ---
 ```
 
-`product` picks the card at the end of the post (the list is `PRODUCTS` in `tools/blog.mjs`). Optional: `updated`
-(a date), `image` (a share picture in this repo, `/og.png` otherwise) and `draft: true`, which keeps a post off the site.
+`product` picks the card at the end of the post and its share picture (the list is `PRODUCTS` in `tools/blog.mjs`).
+`phrase` is the Google search the post is for: the build warns when the title, description, address or opening leaves it
+out. Optional: `updated` (a date), `image` and `imageAlt` (another share picture, 1200 x 630) and `draft: true`, which
+keeps a post off the site.
+
+The build stops on a broken link to our own pages, a picture without alt text and headings that skip a level.
 
 After changing a post, run `npm install` once and then `npm run blog` in `tools/`. It writes the pages, `/blog`, the RSS
-feed and `sitemap.xml`; commit them with the post. Vercel serves those files as they are and skips `tools/` and
+feed, `sitemap.xml`, `404.html` and the newest posts on the homepage; commit them with the post. Vercel serves those files as they are and skips `tools/` and
 `blog/posts/`.

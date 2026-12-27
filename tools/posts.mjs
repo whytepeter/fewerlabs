@@ -14,20 +14,33 @@ export async function filePosts(root) {
   return Promise.all(names.filter(f => f.endsWith('.md')).map(async f => parse(f.slice(0, -3), await readFile(new URL(f, dir), 'utf8'))));
 }
 
-/** Reads `published`, which anyone may read, so the build needs no secret. */
-export async function cmsPosts(cms) {
-  const base = `${cms.emulators?.firestore ?? 'https://firestore.googleapis.com'}/v1/projects/${cms.projectId}/databases/(default)/documents/published`;
-  const posts = [];
+/** All of a collection anyone may read, as { id, text fields }, so the build needs no secret. */
+async function list(cms, collection) {
+  const base = `${cms.emulators?.firestore ?? 'https://firestore.googleapis.com'}/v1/projects/${cms.projectId}/databases/(default)/documents/${collection}`;
+  const docs = [];
   let page = '';
   do {
     const reply = await (await get(`${base}?pageSize=100&key=${cms.apiKey}${page && `&pageToken=${encodeURIComponent(page)}`}`)).json();
-    for (const doc of reply.documents ?? []) {
-      const field = k => doc.fields[k]?.stringValue ?? '';
-      posts.push({ slug: doc.name.split('/').at(-1), ...Object.fromEntries(FIELDS.map(k => [k, field(k)])), version: field('version') });
-    }
+    for (const doc of reply.documents ?? []) docs.push({ id: doc.name.split('/').at(-1), field: k => doc.fields?.[k]?.stringValue ?? '' });
     page = reply.nextPageToken ?? '';
   } while (page);
-  return posts;
+  return docs;
+}
+
+export const cmsPosts = async cms => (await list(cms, 'published')).map(({ id, field }) =>
+  ({ slug: id, ...Object.fromEntries(FIELDS.map(k => [k, field(k)])), version: field('version') }));
+
+/** Old addresses and where each post is now, following posts that moved more than once. */
+export async function cmsMoves(cms, posts) {
+  const to = new Map((await list(cms, 'redirects')).map(({ id, field }) => [id, field('to')]));
+  const live = new Set(posts.map(p => p.slug));
+  const moves = {};
+  for (const from of to.keys()) {
+    let slug = from;
+    for (const seen = new Set(); !live.has(slug) && to.has(slug) && !seen.has(slug); slug = to.get(slug)) seen.add(slug);
+    if (slug !== from && live.has(slug)) moves[from] = slug;
+  }
+  return moves;
 }
 
 /** Every uploaded picture the posts use, as [address on the site, bytes]. */

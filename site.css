@@ -174,6 +174,11 @@ p { text-wrap: pretty; }
 .doc-head .crumb { margin: 0 0 14px; }
 .post { font-size: 1.125rem; line-height: 1.7; }
 .doc-body h3 { font-size: 1.15rem; margin: 1.8em 0 .5em; }
+.toc { margin: 0 0 2.4em; padding: 22px 26px; border-radius: var(--round); background: #fff; }
+.toc h2 { margin: 0 0 .5em; font-size: 1.1rem; }
+.toc ol { margin: 0; }
+.latest { background: var(--paper); padding: clamp(90px, 11vw, 170px) 0; }
+.latest .posts { margin: 26px 0 0; max-width: 46rem; }
 .post ol { padding-left: 1.4em; }
 .post ol + p, .post table + p { margin-top: 1.1em; }
 .post img { border-radius: 18px; margin: 1.6em 0; }
@@ -185,9 +190,9 @@ p { text-wrap: pretty; }
 .promo p { font-size: 1.0625rem; }
 .promo .promo-name { font: 800 1.5rem/1.1 Anybody, Geist, sans-serif; font-stretch: 125%; }
 .promo .btn.solid { margin: 14px 0 0; }
-.doc-body .posts { list-style: none; padding: 0; }
+.posts { list-style: none; padding: 0; }
 .posts li + li { margin: 0; border-top: 1.5px solid #cfdaf1; }
-.doc-body .posts a { display: grid; gap: 8px; padding: 24px 0; color: var(--ink); text-decoration: none; }
+.posts a { display: grid; gap: 8px; padding: 24px 0; color: var(--ink); text-decoration: none; }
 .posts strong { font: 800 1.35rem/1.15 Anybody, Geist, sans-serif; font-stretch: 120%; letter-spacing: -.02em; }
 .posts a:hover strong { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
 .posts span, .posts time { color: var(--soft); }

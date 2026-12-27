@@ -7,7 +7,7 @@ import { deleteObject, getBytes, getMetadata, listAll, ref, updateMetadata, uplo
 
 const rules = f => readFileSync(new URL(`../../firebase/${f}`, import.meta.url), 'utf8');
 const BUCKET = 'gs://demo-fewerlabs-blog.appspot.com';
-const post = { title: 'Test', description: 'Test.', date: '2027-01-05', updated: '', product: '', image: '', body: 'Test' };
+const post = { title: 'Test', description: 'Test.', date: '2027-01-05', updated: '', product: '', image: '', imageAlt: '', phrase: '', body: 'Test' };
 const draft = (more = {}) => ({ ...post, savedAt: serverTimestamp(), ...more });
 const live = (more = {}) => ({ ...post, version: 'v1', publishedAt: serverTimestamp(), ...more });
 const png = new Uint8Array([137, 80, 78, 71]);
@@ -62,6 +62,7 @@ for (const who of ['signed out', 'another Google account', 'the owner\u2019s ema
     await assertFails(setDoc(doc(db(c), 'published/new'), live()));
     await assertFails(setDoc(doc(db(c), 'published/a-post'), live()));
     await assertFails(deleteDoc(doc(db(c), 'published/a-post')));
+    await assertFails(setDoc(doc(db(c), 'redirects/a-post'), { to: 'elsewhere' }));
     await assertFails(setDoc(doc(db(c), 'settings/publish'), { hook: 'x' }));
     await assertFails(setDoc(doc(db(c), 'admins/other@example.com'), {}));
     await assertFails(uploadBytes(pic(c, 'new.png'), png, file));
@@ -79,6 +80,7 @@ test('an admin can write, publish, unpublish and delete', async () => {
   await assertSucceeds(batch.commit());
   await assertSucceeds(deleteDoc(doc(db(admin), 'published/new')));
   await assertSucceeds(deleteDoc(doc(db(admin), 'posts/new')));
+  await assertSucceeds(setDoc(doc(db(admin), 'redirects/new'), { to: 'newer' }));
   await assertSucceeds(setDoc(doc(db(admin), 'settings/publish'), { hook: 'x' }));
   await assertSucceeds(uploadBytes(pic(admin, 'new.png'), png, file));
   await assertSucceeds(updateMetadata(pic(admin, 'draft.png'), { customMetadata: { published: 'true' } }));
@@ -91,6 +93,7 @@ test('an admin cannot store something broken', async () => {
   await assertFails(setDoc(doc(db(admin), 'posts/new'), draft({ extra: 1 })));
   await assertFails(setDoc(doc(db(admin), 'published/new'), live({ title: '' })));
   await assertFails(setDoc(doc(db(admin), 'published/new'), live({ date: 'soon' })));
+  await assertFails(setDoc(doc(db(admin), 'redirects/new'), { to: 'https://elsewhere.example' }));
   await assertFails(setDoc(doc(db(admin), 'admins/other@example.com'), {}));
   await assertFails(uploadBytes(pic(admin, 'page.html'), png, { contentType: 'text/html' }));
   await assertFails(uploadBytes(pic(admin, 'fake.png'), png, { contentType: 'text/html' }));

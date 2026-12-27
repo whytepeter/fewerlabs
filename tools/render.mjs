@@ -2,7 +2,7 @@
  * Turns posts into pages. This is the only renderer: the site build and the admin's preview both use it,
  * so what you preview is what goes live. It runs in Node and in the browser, so keep file access out of it.
  */
-import { Marked } from 'marked';
+import { Marked, marked } from 'marked';
 
 const SITE = 'https://fewerlabs.dev';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -11,22 +11,20 @@ const need = (value, msg) => { if (value == null) throw new Error(msg); return v
 
 // What a post can promote, set with `product:` in its front matter.
 export const PRODUCTS = {
-  'draw-am': { name: 'Draw Am', url: 'https://www.drawam.app/', art: '/art/draw-am.webp', line: 'Draw and guess with your friends. Share a link and start; there’s no sign-up.', cta: 'Play Draw Am' },
-  'street-clash': { name: 'Street Clash', url: 'https://streetclash.fewerlabs.dev/', art: '/art/street-clash.webp', line: 'Jetpack gunfights on Lagos streets, with other players.', cta: 'Play Street Clash' },
+  'draw-am': { share: '/art/share/draw-am.jpg', name: 'Draw Am', url: 'https://www.drawam.app/', art: '/art/draw-am.webp', line: 'Draw and guess with your friends. Share a link and start; there’s no sign-up.', cta: 'Play Draw Am' },
+  'street-clash': { share: '/art/share/street-clash.jpg', name: 'Street Clash', url: 'https://streetclash.fewerlabs.dev/', art: '/art/street-clash.webp', line: 'Jetpack gunfights on Lagos streets, with other players.', cta: 'Play Street Clash' },
   'deep-dive': { name: 'Deep Dive', url: 'https://deepdive.fewerlabs.dev/', art: '/media/deep-dive.webp', line: 'Dive a darkening trench with one button.', cta: 'Play Deep Dive' },
-  ripple: { name: 'Ripple', url: 'https://ripple.fewerlabs.dev/', art: '/media/ripple.webp', line: 'Tap ripples to push paper boats home. A calm puzzle.', cta: 'Play Ripple' },
-  maskbound: { name: 'Maskbound', url: 'https://opengame.io/g/m44ptdarj9', art: '/media/maskbound.webp', line: 'A 3D fighting game where every fighter wears a living spirit mask.', cta: 'Play Maskbound' },
-  'air-riot': { name: 'Air Riot', url: 'https://opengame.io/g/hv7xgk8bdp', art: '/media/air-riot.webp', line: 'Race eleven junkyard aircraft while rockets fly.', cta: 'Play Air Riot' },
+  ripple: { share: '/art/share/ripple.jpg', name: 'Ripple', url: 'https://ripple.fewerlabs.dev/', art: '/media/ripple.webp', line: 'Tap ripples to push paper boats home. A calm puzzle.', cta: 'Play Ripple' },
+  maskbound: { share: '/art/share/maskbound.jpg', name: 'Maskbound', url: 'https://opengame.io/g/m44ptdarj9', art: '/media/maskbound.webp', line: 'A 3D fighting game where every fighter wears a living spirit mask.', cta: 'Play Maskbound' },
+  'air-riot': { share: '/art/share/air-riot.jpg', name: 'Air Riot', url: 'https://opengame.io/g/hv7xgk8bdp', art: '/media/air-riot.webp', line: 'Race eleven junkyard aircraft while rockets fly.', cta: 'Play Air Riot' },
   helpwren: { name: 'Helpwren', url: 'https://helpwren.fewerlabs.dev/', line: 'Live chat, tickets and a help center you host yourself, with no per-seat pricing.', cta: 'See Helpwren' },
   docent: { name: 'Docent', url: 'https://github.com/whytepeter/docent', line: 'An AI guide to any codebase, citing the real code.', cta: 'See Docent on GitHub' },
   'v-tour-guide': { name: 'v-tour-guide', url: 'https://github.com/whytepeter/v-tour-guide', line: 'Product tours and onboarding for Vue 3 and Nuxt apps.', cta: 'See v-tour-guide on GitHub' },
   'r-tour-guide': { name: 'r-tour-guide', url: 'https://github.com/whytepeter/r-tour-guide', line: 'Product tours and onboarding for React and Next.js apps.', cta: 'See r-tour-guide on GitHub' },
 };
 
-export const TITLE_MAX = 60;
-export const DESCRIPTION_MAX = 160;
 /** The fields a post has, besides its slug. All are strings; an unused one is ''. */
-export const FIELDS = ['title', 'description', 'date', 'updated', 'product', 'image', 'body'];
+export const FIELDS = ['title', 'description', 'date', 'updated', 'product', 'image', 'imageAlt', 'phrase', 'body'];
 /** Where pictures uploaded in the admin are served. The build copies them there from Firebase Storage. */
 export const PICTURES = '/blog/img/';
 
@@ -37,13 +35,13 @@ export function slugProblem(slug) {
   if (!slug) return 'Add an address.';
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return 'Use lower-case words and numbers with single hyphens between them.';
   if (slug.length > 100) return 'Keep the address under 100 characters.';
-  if (['index', 'feed', 'img', 'live', 'posts'].includes(slug)) return `The blog uses "${slug}" itself. Pick another address.`;
+  if (['index', 'feed', 'img', 'live', 'moved', 'posts'].includes(slug)) return `The blog uses "${slug}" itself. Pick another address.`;
   return '';
 }
 
-/** What stops a post from being published, and what is only worth a look. */
+/** What is wrong with a post's fields. An empty list means it can be published; seo.mjs checks how well it will rank. */
 export function check(p) {
-  const errors = [], warnings = [];
+  const errors = [];
   if (slugProblem(p.slug)) errors.push(slugProblem(p.slug));
   if (!p.title) errors.push('Add a title.');
   if (!p.description) errors.push('Add a description.');
@@ -53,11 +51,7 @@ export function check(p) {
   if (!p.body.trim()) errors.push('Write the post.');
   if (p.product && !Object.hasOwn(PRODUCTS, p.product)) errors.push(`There is no product called "${p.product}".`);
   if (p.image && (!/^\/[\w./-]+\.(png|jpe?g|webp)$/.test(p.image) || p.image.includes('..'))) errors.push('The share picture must be a picture on this site, like /og.png.');
-  if (/^# /m.test(p.body.replace(/^(```|~~~)[\s\S]*?^\1/gm, ''))) errors.push('The title is the page\u2019s only top heading. Start sections with ##.');
-  if (p.title.length > TITLE_MAX) warnings.push(`The title is ${p.title.length} characters. Google cuts it at about ${TITLE_MAX}.`);
-  if (p.description.length > DESCRIPTION_MAX) warnings.push(`The description is ${p.description.length} characters. Google cuts it at about ${DESCRIPTION_MAX}.`);
-  if (/!\[\s*\]\(/.test(p.body)) warnings.push('A picture has no description. Write one between the [ ] for people who can\u2019t see it.');
-  return { errors, warnings };
+  return errors;
 }
 
 /** Reads a Markdown file with front matter. Throws when there is none. */
@@ -77,11 +71,23 @@ export const picturesOf = p => [...new Set([...`${p.image} ${p.body}`.matchAll(/
 
 export const newestFirst = posts => [...posts].sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 
+let used; // heading ids on the page being built
+let toc; // its ## headings
+let sizeOf; // gives a picture's { width, height }, so the page keeps its place while it loads
 const idOf = text => text.toLowerCase().replace(/<[^>]+>|&[^;]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const renderer = {
   heading({ tokens, depth }) {
     const html = this.parser.parseInline(tokens);
-    return `<h${depth} id="${idOf(html)}">${html}</h${depth}>\n`;
+    const base = idOf(html) || 'section';
+    let id = base;
+    for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
+    used.add(id);
+    if (depth === 2) toc.push({ id, html });
+    return `<h${depth} id="${id}">${html}</h${depth}>\n`;
+  },
+  image({ href, text }) {
+    const { width, height } = sizeOf(href);
+    return `<img src="${esc(href)}" alt="${esc(text)}" width="${width}" height="${height}" loading="lazy" />`;
   },
 };
 const markdown = new Marked({ renderer });
@@ -94,24 +100,26 @@ export const frameOf = home => ({
   footer: need(home.match(/  <footer>[\s\S]*?<\/footer>\n/)?.[0], 'no footer in index.html'),
 });
 
-const shell = ({ frame, path, title, description, image, type = 'website', extra = '', data, head, body }) => `<!doctype html>
+const shell = ({ frame, path, title, description, image, size, imageAlt, type = 'website', extra = '', data, head, body }) => `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}" />
-  <link rel="canonical" href="${SITE}${path}" />
-  <meta name="robots" content="index, follow, max-image-preview:large" />
+${path ? `  <link rel="canonical" href="${SITE}${path}" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />` : '  <meta name="robots" content="noindex" />'}
   <meta name="theme-color" content="#2c68ee" />
   <meta name="color-scheme" content="light" />
 
   <meta property="og:type" content="${type}" />
   <meta property="og:site_name" content="Fewer Labs" />
-  <meta property="og:url" content="${SITE}${path}" />
-  <meta property="og:title" content="${esc(title)}" />
+${path ? `  <meta property="og:url" content="${SITE}${path}" />\n` : ''}  <meta property="og:title" content="${esc(title)}" />
   <meta property="og:description" content="${esc(description)}" />
   <meta property="og:image" content="${SITE}${image}" />
+  <meta property="og:image:width" content="${size.width}" />
+  <meta property="og:image:height" content="${size.height}" />
+  <meta property="og:image:alt" content="${esc(imageAlt)}" />
 ${extra}  <meta name="twitter:card" content="summary_large_image" />
 
   <link rel="icon" href="/fewerlabs-mark.svg" type="image/svg+xml" />
@@ -122,10 +130,7 @@ ${extra}  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/site.css" />
 
-  <script type="application/ld+json">
-${json(data)}
-  </script>
-</head>
+${data ? `  <script type="application/ld+json">\n${json(data)}\n  </script>\n` : ''}</head>
 <body>
   <a class="skip" href="#doc">Skip to the content</a>
 ${frame.logo}
@@ -157,7 +162,7 @@ ${frame.footer}</body>
 const org = { '@type': 'Organization', '@id': `${SITE}/#org`, name: 'Fewer Labs', url: `${SITE}/`, logo: `${SITE}/icon-512.png` };
 
 const promo = p => `        <aside class="promo">
-${p.art ? `          <img src="${p.art}" alt="" loading="lazy" />\n` : ''}          <div>
+${p.art ? `          <img src="${p.art}" alt="${p.name}" width="${sizeOf(p.art).width}" height="${sizeOf(p.art).height}" loading="lazy" />\n` : ''}          <div>
             <p class="promo-name">${p.name}</p>
             <p>${p.line}</p>
             <a class="btn solid" href="${p.url}">${p.cta}</a>
@@ -171,28 +176,49 @@ const card = p => `          <li><a href="/blog/${p.slug}">
           </a></li>
 `;
 
-/** One post's page. `posts` are the published ones, for "Read next". */
-export function postPage(post, posts, frame) {
+/** The picture shown when a post is shared, and listed in the sitemap. */
+export const pictureOf = p => p.image || PRODUCTS[p.product]?.share || '/og.png';
+/** Every picture a post's page shows, so the build can check and measure them first. */
+export const imagesOf = p => {
+  const found = ['/og.png', pictureOf(p), PRODUCTS[p.product]?.art].filter(Boolean);
+  marked.walkTokens(marked.lexer(p.body), t => { if (t.type === 'image') found.push(t.href); });
+  return [...new Set(found)];
+};
+
+/** One post's page. `posts` are the published ones, for "Read next". `site` is { frame, sizeOf }, for this and the pages below. */
+export function postPage(post, posts, { frame, sizeOf: measure }) {
+  sizeOf = measure;
   const p = { ...post, updated: post.updated || post.date };
   const path = `/blog/${p.slug}`;
-  const image = p.image || '/og.png';
   const product = PRODUCTS[p.product];
+  const image = pictureOf(p);
+  const size = sizeOf(image);
+  const imageAlt = p.imageAlt || product?.name || 'Fewer Labs';
+  used = new Set(['doc', 'logo', 'more', 'contents']);
+  toc = [];
+  const html = markdown.parse(p.body);
+  const contents = toc.length < 4 ? '' : `        <nav class="toc" aria-labelledby="contents"><h2 id="contents">In this post</h2>
+          <ol>
+${toc.map(h => `            <li><a href="#${h.id}">${h.html.replace(/<[^>]+>/g, '')}</a></li>\n`).join('')}          </ol>
+        </nav>
+`;
   const more = posts.filter(o => o.slug !== p.slug).sort((a, b) => (b.product === p.product) - (a.product === p.product)).slice(0, 3);
   return shell({
-    frame, path, title: p.title, description: p.description, image, type: 'article',
+    frame, path, title: p.title, description: p.description, image, size, imageAlt, type: 'article',
     extra: `  <meta property="article:published_time" content="${p.date}" />\n  <meta property="article:modified_time" content="${p.updated}" />\n`,
     data: { '@context': 'https://schema.org', '@graph': [
-      { '@type': 'BlogPosting', headline: p.title, description: p.description, image: SITE + image, datePublished: p.date, dateModified: p.updated,
+      { '@type': 'BlogPosting', headline: p.title, description: p.description, datePublished: p.date, dateModified: p.updated,
+        image: { '@type': 'ImageObject', url: SITE + image, ...size }, wordCount: html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length,
         mainEntityOfPage: SITE + path, author: org, publisher: { '@id': org['@id'] }, inLanguage: 'en',
         ...(product && { about: { '@type': 'Thing', name: product.name, url: product.url } }) },
       { '@type': 'BreadcrumbList', itemListElement: [['Home', `${SITE}/`], ['Blog', `${SITE}/blog`], [p.title, SITE + path]]
         .map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) },
     ] },
-    head: `        <p class="crumb"><a href="/blog">Blog</a></p>
+    head: `        <p class="crumb"><a href="/">Home</a> / <a href="/blog">Blog</a></p>
         <h1>${esc(p.title)}</h1>
-        <p><time datetime="${p.updated}">${p.updated === p.date ? '' : 'Updated '}${niceDate(p.updated)}</time></p>`,
+        <p>By <a href="/about">Fewer Labs</a>, <time datetime="${p.updated}">${p.updated === p.date ? '' : 'updated '}${niceDate(p.updated)}</time></p>`,
     body: `      <article class="doc-in post">
-${markdown.parse(p.body)}${product ? promo(product) : ''}      </article>
+${contents}${html}${product ? promo(product) : ''}      </article>
 ${more.length ? `      <nav class="doc-in" aria-labelledby="more"><h2 id="more">Read next</h2>
         <ul class="posts">
 ${more.map(card).join('')}        </ul>
@@ -202,16 +228,39 @@ ${more.map(card).join('')}        </ul>
 }
 
 const blogLine = 'Word lists, game ideas and notes on the browser games and open-source tools we make at Fewer Labs.';
-export const blogPage = (posts, frame) => shell({
-  frame, path: '/blog', title: 'Blog | Fewer Labs', description: blogLine, image: '/og.png',
+export const blogPage = (posts, { frame, sizeOf }) => shell({
+    frame, path: '/blog', title: 'Blog: word lists and game ideas | Fewer Labs', description: blogLine, image: '/og.png', size: sizeOf('/og.png'), imageAlt: 'Fewer Labs',
   data: { '@context': 'https://schema.org', '@type': 'Blog', name: 'Fewer Labs blog', url: `${SITE}/blog`, publisher: org,
     blogPost: posts.map(p => ({ '@type': 'BlogPosting', headline: p.title, url: `${SITE}/blog/${p.slug}`, datePublished: p.date })) },
   head: `        <h1>Blog</h1>\n        <p>${blogLine}</p>`,
   body: `      <div class="doc-in">
-        <ul class="posts">
-${posts.map(card).join('')}        </ul>
+${posts.length ? `        <ul class="posts">\n${posts.map(card).join('')}        </ul>` : '        <p>The first post is on its way.</p>'}
       </div>`,
 });
+
+export const missingPage = ({ frame, sizeOf }) => shell({
+  frame,
+  title: 'Page not found | Fewer Labs', description: 'This page doesn’t exist.', image: '/og.png', size: sizeOf('/og.png'), imageAlt: 'Fewer Labs',
+  head: '        <h1>Page not found</h1>\n        <p>That address doesn’t lead anywhere. It may have moved.</p>',
+  body: `      <div class="doc-in">
+        <p>Try the <a href="/#games">games</a>, the <a href="/#tools">tools</a> or the <a href="/blog">blog</a>.</p>
+      </div>`,
+});
+
+/** The homepage, with the newest posts, which helps Google find them. With no posts there is no section. */
+export function homePage(home, posts) {
+  const spot = /<!-- posts -->[\s\S]*?<!-- \/posts -->/;
+  if (!spot.test(home)) throw new Error('index.html has lost its <!-- posts --> markers');
+  return home.replace(spot, () => `<!-- posts -->${posts.length ? `
+    <section class="latest" aria-labelledby="l-h">
+      <div class="wrap">
+        <h2 id="l-h">From the blog</h2>
+        <ul class="posts">
+${posts.slice(0, 3).map(card).join('')}        </ul>
+      </div>
+    </section>
+    ` : ''}<!-- /posts -->`);
+}
 
 const rfc = d => new Date(`${d}T09:00:00Z`).toUTCString();
 export const feed = posts => `<?xml version="1.0" encoding="UTF-8"?>
@@ -239,9 +288,9 @@ export function sitemap(posts, old) {
   const changed = p => p.updated || p.date;
   const pages = [...['/', '/about', '/contact', '/privacy'].map(p => [p, kept(p)]),
     ...(posts.length ? [['/blog', posts.map(changed).sort().at(-1)]] : []),
-    ...posts.map(p => [`/blog/${p.slug}`, changed(p)])];
+    ...posts.map(p => [`/blog/${p.slug}`, changed(p), pictureOf(p)])];
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages.map(([p, d]) => `  <url>\n    <loc>${SITE}${p}</loc>\n    <lastmod>${d}</lastmod>\n  </url>\n`).join('')}</urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${pages.map(([p, d, img]) => `  <url>\n    <loc>${SITE}${p}</loc>\n    <lastmod>${d}</lastmod>\n${img ? `    <image:image><image:loc>${SITE}${img}</image:loc></image:image>\n` : ''}  </url>\n`).join('')}</urlset>
 `;
 }

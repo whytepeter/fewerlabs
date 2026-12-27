@@ -6,13 +6,15 @@ import { cp, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/pro
 import { existsSync } from 'node:fs';
 import { build as bundle } from 'esbuild';
 import { cms } from './config.mjs';
-import { cmsPictures, cmsPosts, filePosts } from './posts.mjs';
-import { blogPage, check, feed, frameOf, newestFirst, postPage, sitemap } from './render.mjs';
+import { imageSize } from 'image-size';
+import { cmsMoves, cmsPictures, cmsPosts, filePosts } from './posts.mjs';
+import { blogPage, check, feed, frameOf, homePage, imagesOf, missingPage, newestFirst, postPage, sitemap } from './render.mjs';
+import { advice } from './seo.mjs';
 
 const root = new URL('../', import.meta.url);
 const next = new URL('dist.next/', root);
 // Everything else at the top of the repo is published, so keep private folders in this list.
-const PRIVATE = ['admin', 'blog', 'dist', 'dist.next', 'firebase', 'scene', 'tools', 'node_modules', 'README.md', 'sitemap.xml', 'vercel.json'];
+const PRIVATE = ['admin', 'api', 'blog', 'dist', 'dist.next', 'firebase', 'scene', 'tools', 'node_modules', 'README.md', 'sitemap.xml', 'vercel.json'];
 
 const read = p => readFile(new URL(p, root), 'utf8');
 const write = async (p, data) => {
@@ -31,6 +33,7 @@ async function build() {
     if (left.length) throw new Error(`these posts are in the repo but not published in the admin: ${left.join(', ')}. Import and publish them there, or delete the files.`);
   }
   posts = newestFirst(posts);
+  const moves = cms ? await cmsMoves(cms, posts) : {};
 
   await rm(next, { recursive: true, force: true });
   await mkdir(next);
@@ -38,17 +41,35 @@ async function build() {
     if (!name.startsWith('.') && !PRIVATE.includes(name)) await cp(new URL(name, root), new URL(name, next), { recursive: true });
 
   if (cms) for (const [path, bytes] of await cmsPictures(cms, posts)) await write(path, bytes);
+  const sizes = new Map();
+  const isFile = path => existsSync(new URL(`.${path}`, next));
   for (const p of posts) {
-    const { errors, warnings } = check(p);
-    if (p.image && !existsSync(new URL(`.${p.image}`, next))) errors.push(`${p.image} does not exist.`);
+    const errors = check(p);
+    for (const src of imagesOf(p)) {
+      if (sizes.has(src)) continue;
+      if (!src.startsWith('/') || src.includes('..') || !isFile(src)) { errors.push(`The picture ${src} is not on this site.`); continue; }
+      const { width, height } = imageSize(await readFile(new URL(`.${src}`, next)));
+      sizes.set(src, { width, height });
+    }
+    const exists = path => path === '/' || path === '/blog' || path === '/blog/feed.xml' || posts.some(o => `/blog/${o.slug}` === path)
+      || Object.hasOwn(moves, path.replace('/blog/', '')) || (isFile(path) && /\.\w+$/.test(path)) || isFile(`${path}.html`);
+    for (const { ok, text, must } of advice(p, exists)) {
+      if (ok) continue;
+      // Taking one post down must not be blocked by an old link to it, so with the admin this is only a warning.
+      if (must && !cms) errors.push(text); else console.warn(`site: ${p.slug}: ${text}`);
+    }
     if (errors.length) throw new Error(`${p.slug}: ${errors.join(' ')}`);
-    for (const w of warnings) console.warn(`site: ${p.slug}: ${w}`);
   }
+  if (!sizes.has('/og.png')) { const { width, height } = imageSize(await readFile(new URL('og.png', root))); sizes.set('/og.png', { width, height }); }
 
-  const frame = frameOf(await read('index.html'));
-  for (const p of posts) await write(`/blog/${p.slug}.html`, postPage(p, posts, frame));
-  await write('/blog/index.html', blogPage(posts, frame));
+  const home = await read('index.html');
+  const site = { frame: frameOf(home), sizeOf: src => sizes.get(src) };
+  for (const p of posts) await write(`/blog/${p.slug}.html`, postPage(p, posts, site));
+  await write('/index.html', homePage(home, posts));
+  await write('/404.html', missingPage(site));
+  await write('/blog/index.html', blogPage(posts, site));
   await write('/blog/feed.xml', feed(posts));
+  await write('/blog/moved.json', JSON.stringify(moves)); // read by api/moved.mjs
   await write('/sitemap.xml', sitemap(posts, await read('sitemap.xml')));
 
   if (cms) {

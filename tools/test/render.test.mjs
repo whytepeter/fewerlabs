@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { check, feed, frameOf, parse, picturesOf, postPage, sitemap, slugProblem } from '../render.mjs';
 
 const read = f => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
-const frame = frameOf(read('index.html'));
+const site = { frame: frameOf(read('index.html')), sizeOf: () => ({ width: 12, height: 34 }) };
 const post = parse('a-test', '---\ntitle: A "test": <b>\ndescription: For tests\ndate: 2027-01-05\nproduct: draw-am\n---\n\nHello\n\n## Part one\n');
 
 test('reads front matter, with colons in a value and Windows line ends', () => {
@@ -15,10 +15,11 @@ test('reads front matter, with colons in a value and Windows line ends', () => {
 });
 
 test('a post page is complete and carries its search tags', () => {
-  const html = postPage(post, [post], frame);
+  const html = postPage(post, [post], site);
   assert.match(html, /<title>A &quot;test&quot;: &lt;b&gt;<\/title>/);
   assert.match(html, /<link rel="canonical" href="https:\/\/fewerlabs\.dev\/blog\/a-test" \/>/);
-  assert.match(html, /<meta property="og:image" content="https:\/\/fewerlabs\.dev\/og\.png" \/>/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/fewerlabs\.dev\/art\/share\/draw-am\.jpg" \/>/);
+  assert.match(html, /<meta property="og:image:width" content="12" \/>/);
   assert.match(html, /<h2 id="part-one">Part one<\/h2>/);
   assert.match(html, /Play Draw Am/);
   const data = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
@@ -33,18 +34,15 @@ test('the feed and sitemap list the post and never the admin', () => {
   assert.doesNotMatch(map, /admin/);
 });
 
-test('check() stops a broken post and only warns about long text', () => {
-  assert.deepEqual(check(post), { errors: [], warnings: [] });
-  const errors = p => check({ ...post, ...p }).errors.length;
+test('check() stops a broken post', () => {
+  assert.deepEqual(check(post), []);
+  const errors = p => check({ ...post, ...p }).length;
   assert.equal(errors({ title: '' }), 1);
   assert.equal(errors({ date: '2027-02-31' }), 1);
   assert.equal(errors({ updated: '2026-01-01' }), 1);
   assert.equal(errors({ product: 'constructor' }), 1);
   assert.equal(errors({ image: '/../secret.png' }), 1);
   assert.equal(errors({ image: 'https://elsewhere.example/a.png' }), 1);
-  assert.equal(errors({ body: '# Top' }), 1);
-  assert.equal(errors({ body: '```\n# a comment\n```' }), 0);
-  assert.equal(check({ ...post, title: 'x'.repeat(61) }).warnings.length, 1);
 });
 
 test('addresses', () => {

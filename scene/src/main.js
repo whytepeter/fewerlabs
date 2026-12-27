@@ -19,9 +19,16 @@ const fallback = (section) => {
 }
 const scene = (section, load) => load().catch((error) => { console.warn('3D scene unavailable:', error.message); fallback(section) })
 
+/** Waits until the page has loaded and the browser has a quiet moment, so the words are up first. */
+const settled = () => new Promise((go) => {
+  const idle = () => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 1200 }) : setTimeout(go, 200))
+  document.readyState === 'complete' ? idle() : addEventListener('load', idle, { once: true })
+})
+
 /* Hero: the six cabinets */
 const top = $('.hero')
 scene(top, async () => {
+  await settled()
   const { hero } = await import('./hero.js')
   stages.hero = hero({
     canvas: $('canvas', top), frame: $('.hero-frame'), tag: $('.hero-tag'),
