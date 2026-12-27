@@ -80,11 +80,14 @@ Use a Firebase project of its own. The rules here would replace the rules of any
    ```
 5. In Firestore, start a collection called `admins`. Add a document whose ID is your Google address, in lower case. It needs no fields.
    Anyone listed there can write; nobody can add to the list from the admin.
-6. Add a web app to the project and copy its settings into `firebase/web-config.json` here and into
-   `apps/admin/src/features/blog/config.ts` in the Draw Am repo. They are public values, not secrets.
-7. Push this repo, then the Draw Am admin.
-8. In Vercel, this project's Settings > Git > Deploy Hooks: make a hook for the live branch. Paste it on the blog's first page
-   in the admin, under Publishing. Treat it like a password: anyone who has it can start a build.
+6. Push this repo with `firebase/web-config.json` still empty. The site then builds from the Markdown files, so live posts stay up.
+   Check a Vercel preview first.
+7. Add a web app to the Firebase project and copy its settings into `apps/admin/src/features/blog/config.ts` in the Draw Am repo.
+   They are public values, not secrets. Push the admin.
+8. In the admin, add the Markdown files from `blog/posts/` and publish each one, keeping its slug.
+9. Copy the same settings into `firebase/web-config.json`, delete the Markdown files and push. From here the posts come from Firebase.
+10. In Vercel, this project's Settings > Git > Deploy Hooks: make a hook for the live branch. Paste it on the blog's first page
+    in the admin, under Publishing. Treat it like a password: anyone who has it can start a build.
 
 ### Markdown posts
 
