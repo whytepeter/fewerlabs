@@ -19,7 +19,7 @@ const fail = msg => { console.error(`blog: ${msg}`); process.exit(1); };
 
 // What a post can promote, set with `product:` in its front matter.
 const PRODUCTS = {
-  'draw-am': { name: 'Draw Am', url: 'https://www.drawam.app/', art: '/art/draw-am.webp', line: 'Draw and guess with your friends. Share a link and start; there’s no sign-up.', cta: 'Play Draw Am', solo: ['https://www.drawam.app/daily', 'On your own? Draw today’s word'] },
+  'draw-am': { name: 'Draw Am', url: 'https://www.drawam.app/', art: '/art/draw-am.webp', line: 'Draw and guess with your friends. Share a link and start; there’s no sign-up.', cta: 'Play Draw Am', solo: ['https://www.drawam.app/daily', 'On your own? Draw today’s word'], room: ['Rather draw?', 'Open a Draw Am room', 'on your phones. It picks the words and keeps score.'] },
   'street-clash': { name: 'Street Clash', url: 'https://streetclash.fewerlabs.dev/', art: '/art/street-clash.webp', line: 'Jetpack gunfights on Lagos streets, with other players.', cta: 'Play Street Clash' },
   'deep-dive': { name: 'Deep Dive', url: 'https://deepdive.fewerlabs.dev/', art: '/media/deep-dive.webp', line: 'Dive a darkening trench with one button.', cta: 'Play Deep Dive' },
   ripple: { name: 'Ripple', url: 'https://ripple.fewerlabs.dev/', art: '/media/ripple.webp', line: 'Tap ripples to push paper boats home. A calm puzzle.', cta: 'Play Ripple' },
@@ -124,7 +124,7 @@ const generator = (product, slug) => `<section class="gen" aria-label="Random wo
   <div class="gen-picks" role="group" aria-label="Kind of word"></div>
   <button class="gen-word" type="button" aria-live="polite" title="Tap to hide or show the word"></button>
   <div class="gen-row"><button class="gen-next" type="button">New word</button><button class="gen-time" type="button">Start 75 seconds</button><button class="gen-print" type="button">Print the list</button></div>
-${product ? `  <p>Friends not in the room? <a href="${from(product.url, slug)}">Play it online in ${product.name}</a></p>\n` : ''}</section>
+${product?.room ? `  <p>${product.room[0]} <a href="${from(product.url, slug)}">${product.room[1]}</a> ${product.room[2]}</p>\n` : ''}${product?.solo ? `  <p><a href="${from(product.solo[0], slug)}">${product.solo[1]}</a></p>\n` : ''}</section>
 <script>
   addEventListener('DOMContentLoaded', () => {
     const box = document.querySelector('.gen'), $ = c => box.querySelector('.gen-' + c), word = $('word'), time = $('time');
@@ -169,9 +169,11 @@ ${product ? `  <p>Friends not in the room? <a href="${from(product.url, slug)}">
       const tick = () => {
         const s = Math.ceil((end - Date.now()) / 1000);
         if (s > 0) time.textContent = s + ' seconds. Stop';
-        else { stop('Time! Start again'); navigator.vibrate?.(400); }
+        else { stop('Time! Start again'); hidden = false; show(); navigator.vibrate?.(400); }
       };
       clock = setInterval(tick, 250);
+      hidden = true;
+      show();
       tick();
     };
     next();
@@ -360,8 +362,8 @@ ${toc.map(h => `            <li><a href="#${h.id}">${h.html.replace(/<[^>]+>/g, 
         <h1>${esc(p.title)}</h1>
         <p>By <a href="/about">Fewer Labs</a>, <time datetime="${p.updated}">${p.updated === p.date ? '' : 'updated '}${niceDate(p.updated)}</time>, ${p.minutes} min read</p>`,
     body: `      <div class="cover">${picture(p, '(max-width: 1100px) 90vw, 976px', p.alt, true)}</div>
-      <div class="doc-in wide read${contents ? '' : ' plain'}">
-${contents}        <article class="post">
+      <div class="doc-in wide read${contents ? '' : ' plain'}${p.generator === 'true' ? ' tool' : ''}">
+${contents}        <article class="post"${product ? ` data-print="${esc(`${product.name}: ${new URL(product.url).host}`)}"` : ''}>
 ${html}${product ? promo(product, p.slug) : ''}        </article>
       </div>
 ${more.length ? `      <nav class="doc-in wide more" aria-labelledby="more"><h2 id="more">Read next</h2>

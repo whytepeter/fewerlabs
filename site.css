@@ -235,10 +235,11 @@ p { text-wrap: pretty; }
 .gen .gen-next { background: #ffc21f; color: var(--ink); }
 .gen .gen-time { font-variant-numeric: tabular-nums; }
 .gen p { margin: 20px 0 0; font-size: 1rem; }
+.gen p + p { margin-top: 8px; }
 .doc-body .gen a { color: #fff; }
 @media print {
   body { background: #fff; }
-  .post::after { content: 'Play online with friends: www.drawam.app'; display: block; margin-top: 2em; }
+  .post[data-print]::after { content: attr(data-print); display: block; margin-top: 2em; }
   .bar, .skip, .cover, .crumb, .toc, .gen, .promo, .more, .progress, footer { display: none !important; }
   .doc-head, .doc-body { padding: 0; color: #000; background: none; }
   .read { display: block; }
@@ -256,6 +257,7 @@ p { text-wrap: pretty; }
   .posts, .doc-body .posts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .read { display: block; max-width: 44rem; }
   .toc { position: static; margin: 0 0 2.4em; padding: 22px 26px; border-radius: var(--round); background: #fff; }
+  .tool .toc { display: none; }
 }
 @media (max-width: 860px) { .newest { grid-template-columns: minmax(0, 1fr); } .newest img { height: auto; } }
 @media (max-width: 640px) { .posts, .doc-body .posts { grid-template-columns: minmax(0, 1fr); } }

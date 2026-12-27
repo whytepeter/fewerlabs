@@ -60,7 +60,7 @@ out. Optional: `updated` (a date), `image` and `imageAlt` (your own cover, 1200 
 keeps a post off the site.
 
 A list of eight or more short items, such as words to draw, shows as tiles.
-`generator: true` adds a random word picker with a timer above the first section. It uses the post's own lists.
+`generator: true` adds a random word picker with a timer above the first section. It uses the post's own lists, and hides the word when the timer starts.
 
 Links from a post to our games are tagged with the post's name, so the games' numbers show which posts bring players.
 
