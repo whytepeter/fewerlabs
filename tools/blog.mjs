@@ -3,10 +3,11 @@
  * sitemap.xml and the latest posts on index.html. Run `npm run blog` in tools/ after changing a post, then commit what it writes.
  * The header logo and the footer come from index.html, so the blog always matches the homepage.
  */
-import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { readdir, readFile, rm, writeFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { marked } from 'marked';
 import { imageSize } from 'image-size';
+import { cover } from './covers.mjs';
 
 const SITE = 'https://fewerlabs.dev';
 const root = new URL('../', import.meta.url);
@@ -18,12 +19,12 @@ const fail = msg => { console.error(`blog: ${msg}`); process.exit(1); };
 
 // What a post can promote, set with `product:` in its front matter.
 const PRODUCTS = {
-  'draw-am': { share: '/art/share/draw-am.jpg', name: 'Draw Am', url: 'https://www.drawam.app/', art: '/art/draw-am.webp', line: 'Draw and guess with your friends. Share a link and start; there’s no sign-up.', cta: 'Play Draw Am' },
-  'street-clash': { share: '/art/share/street-clash.jpg', name: 'Street Clash', url: 'https://streetclash.fewerlabs.dev/', art: '/art/street-clash.webp', line: 'Jetpack gunfights on Lagos streets, with other players.', cta: 'Play Street Clash' },
+  'draw-am': { name: 'Draw Am', url: 'https://www.drawam.app/', art: '/art/draw-am.webp', line: 'Draw and guess with your friends. Share a link and start; there’s no sign-up.', cta: 'Play Draw Am' },
+  'street-clash': { name: 'Street Clash', url: 'https://streetclash.fewerlabs.dev/', art: '/art/street-clash.webp', line: 'Jetpack gunfights on Lagos streets, with other players.', cta: 'Play Street Clash' },
   'deep-dive': { name: 'Deep Dive', url: 'https://deepdive.fewerlabs.dev/', art: '/media/deep-dive.webp', line: 'Dive a darkening trench with one button.', cta: 'Play Deep Dive' },
-  ripple: { share: '/art/share/ripple.jpg', name: 'Ripple', url: 'https://ripple.fewerlabs.dev/', art: '/media/ripple.webp', line: 'Tap ripples to push paper boats home. A calm puzzle.', cta: 'Play Ripple' },
-  maskbound: { share: '/art/share/maskbound.jpg', name: 'Maskbound', url: 'https://opengame.io/g/m44ptdarj9', art: '/media/maskbound.webp', line: 'A 3D fighting game where every fighter wears a living spirit mask.', cta: 'Play Maskbound' },
-  'air-riot': { share: '/art/share/air-riot.jpg', name: 'Air Riot', url: 'https://opengame.io/g/hv7xgk8bdp', art: '/media/air-riot.webp', line: 'Race eleven junkyard aircraft while rockets fly.', cta: 'Play Air Riot' },
+  ripple: { name: 'Ripple', url: 'https://ripple.fewerlabs.dev/', art: '/media/ripple.webp', line: 'Tap ripples to push paper boats home. A calm puzzle.', cta: 'Play Ripple' },
+  maskbound: { name: 'Maskbound', url: 'https://opengame.io/g/m44ptdarj9', art: '/media/maskbound.webp', line: 'A 3D fighting game where every fighter wears a living spirit mask.', cta: 'Play Maskbound' },
+  'air-riot': { name: 'Air Riot', url: 'https://opengame.io/g/hv7xgk8bdp', art: '/media/air-riot.webp', line: 'Race eleven junkyard aircraft while rockets fly.', cta: 'Play Air Riot' },
   helpwren: { name: 'Helpwren', url: 'https://helpwren.fewerlabs.dev/', line: 'Live chat, tickets and a help center you host yourself, with no per-seat pricing.', cta: 'See Helpwren' },
   docent: { name: 'Docent', url: 'https://github.com/whytepeter/docent', line: 'An AI guide to any codebase, citing the real code.', cta: 'See Docent on GitHub' },
   'v-tour-guide': { name: 'v-tour-guide', url: 'https://github.com/whytepeter/v-tour-guide', line: 'Product tours and onboarding for Vue 3 and Nuxt apps.', cta: 'See v-tour-guide on GitHub' },
@@ -45,7 +46,8 @@ function parse(slug, src) {
   if (/^# /m.test(m[2])) fail(`${slug}.md: the title is the page's only top heading; start sections with ##`);
   if (meta.title.length > 60) console.warn(`blog: ${slug}: the title is ${meta.title.length} characters; Google cuts it at about 60`);
   if (meta.description.length > 160) console.warn(`blog: ${slug}: the description is ${meta.description.length} characters; Google cuts it at about 160`);
-  return { slug, ...meta, updated: meta.updated || meta.date, body: m[2], draft: meta.draft === 'true' };
+  return { slug, ...meta, updated: meta.updated || meta.date, body: m[2], draft: meta.draft === 'true',
+    words: (meta.cover || '').split(',').map(w => w.trim()).filter(Boolean), minutes: Math.max(1, Math.round(m[2].split(/\s+/).length / 220)) };
 }
 
 /** The width and height of a picture in this repo, so pages keep their place while it loads. */
@@ -72,6 +74,11 @@ const renderer = {
     if (depth === 2) toc.push({ id, html });
     return `<h${depth} id="${id}">${html}</h${depth}>\n`;
   },
+  // Eight or more short items, such as a word list, sit side by side as tiles instead of one long column.
+  list(token) {
+    if (token.ordered || token.items.length < 8 || token.items.some(i => i.text.length > 26 || i.text.includes('\n'))) return false;
+    return `<ul class="words">\n${token.items.map(i => this.listitem(i)).join('')}</ul>\n`;
+  },
   image({ href, text }) {
     const { width, height } = sizes.get(href);
     return `<img src="${esc(href)}" alt="${esc(text)}" width="${width}" height="${height}" loading="lazy" />`;
@@ -85,7 +92,7 @@ const home = await read('index.html');
 const logo = home.match(/  <svg width="0" height="0"[\s\S]*?<\/svg>\n/)?.[0] ?? fail('no logo symbol in index.html');
 const footer = home.match(/  <footer>[\s\S]*?<\/footer>\n/)?.[0] ?? fail('no footer in index.html');
 
-const shell = ({ path, title, description, image, size, imageAlt, type = 'website', extra = '', data, head, body }) => `<!doctype html>
+const shell = ({ path, title, description, image, size, imageAlt, type = 'website', extra = '', data, head, body, wide = false }) => `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -130,8 +137,8 @@ ${logo}
   </header>
 
   <main id="doc">
-    <div class="doc-head">
-      <div class="doc-in">
+    <div class="doc-head${type === 'article' ? ' has-cover' : ''}">
+      <div class="doc-in${wide ? ' wide' : ''}">
 ${head}
       </div>
     </div>
@@ -154,11 +161,24 @@ ${p.art ? `          <img src="${p.art}" alt="${p.name}" width="${sizes.get(p.ar
           </div>
         </aside>
 `;
+const when = p => `<time datetime="${p.date}">${niceDate(p.date)}</time>, ${p.minutes} min read`;
+/** The cover, at the size the page needs. Cards leave its alt empty: the title beside it says the same thing. */
+const picture = (p, sizesAttr, alt = '', eager = false) => `<img src="${p.picture}" ${p.small ? `srcset="${p.small} 640w, ${p.large} 1200w" sizes="${sizesAttr}" ` : ''}alt="${esc(alt)}" width="${p.size.width}" height="${p.size.height}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} />`;
 const card = p => `          <li><a href="/blog/${p.slug}">
+            ${picture(p, '(max-width: 640px) 90vw, (max-width: 1000px) 45vw, 330px')}
             <strong>${esc(p.title)}</strong>
             <span>${esc(p.description)}</span>
-            <time datetime="${p.date}">${niceDate(p.date)}</time>
+            <small>${when(p)}</small>
           </a></li>
+`;
+const newest = p => `        <a class="newest" href="/blog/${p.slug}">
+          ${picture(p, '(max-width: 860px) 90vw, 600px', '', true)}
+          <div>
+            <h2>${esc(p.title)}</h2>
+            <p>${esc(p.description)}</p>
+            <small>${when(p)}</small>
+          </div>
+        </a>
 `;
 
 const files = (await readdir(new URL('blog/posts/', root))).filter(f => f.endsWith('.md'));
@@ -199,15 +219,28 @@ async function check(p) {
 }
 
 await sizeOf('/og.png');
+await mkdir(new URL('art/covers/', root), { recursive: true });
 for (const p of posts) {
   await check(p);
-  const path = `/blog/${p.slug}`;
   const product = PRODUCTS[p.product];
   if (product?.art) await sizeOf(product.art);
-  const image = p.image || product?.share || '/og.png';
-  const size = await sizeOf(image);
-  const imageAlt = p.imageAlt || product?.name || 'Fewer Labs';
-  p.picture = image;
+  if (p.image) p.picture = p.image;
+  else {
+    const drawn = await cover({ words: p.words, art: product?.art && await readFile(new URL(`.${product.art}`, root)), name: product?.name || 'Fewer Labs' });
+    p.picture = `/art/covers/${p.slug}.jpg`;
+    p.small = `/art/covers/${p.slug}-640.webp`;
+    p.large = `/art/covers/${p.slug}-1200.webp`;
+    for (const [src, bytes] of [[p.picture, drawn.share], [p.small, drawn.small], [p.large, drawn.large]]) await writeFile(new URL(`.${src}`, root), bytes);
+  }
+  p.size = await sizeOf(p.picture);
+  p.alt = p.imageAlt || (p.words.length ? `Tiles that read ${p.words.join(', ')}` : product?.art ? `${product.name} on screen` : product?.name || 'Fewer Labs');
+}
+for (const f of await readdir(new URL('art/covers/', root)))
+  if (!posts.some(p => [p.picture, p.small, p.large].includes(`/art/covers/${f}`))) await rm(new URL(`art/covers/${f}`, root));
+
+for (const p of posts) {
+  const path = `/blog/${p.slug}`;
+  const product = PRODUCTS[p.product];
   used = new Set(['doc', 'logo', 'more', 'contents']);
   toc = [];
   const html = marked.parse(p.body);
@@ -218,11 +251,11 @@ ${toc.map(h => `            <li><a href="#${h.id}">${h.html.replace(/<[^>]+>/g, 
 `;
   const more = posts.filter(o => o !== p).sort((a, b) => (b.product === p.product) - (a.product === p.product)).slice(0, 3);
   await write(`blog/${p.slug}.html`, shell({
-    path, title: p.title, description: p.description, image, size, imageAlt, type: 'article',
+    path, title: p.title, description: p.description, image: p.picture, size: p.size, imageAlt: p.alt, type: 'article', wide: true,
     extra: `  <meta property="article:published_time" content="${p.date}" />\n  <meta property="article:modified_time" content="${p.updated}" />\n`,
     data: { '@context': 'https://schema.org', '@graph': [
       { '@type': 'BlogPosting', headline: p.title, description: p.description, datePublished: p.date, dateModified: p.updated,
-        image: { '@type': 'ImageObject', url: SITE + image, ...size }, wordCount: html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length,
+        image: { '@type': 'ImageObject', url: SITE + p.picture, ...p.size }, wordCount: html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length,
         mainEntityOfPage: SITE + path, author: org, publisher: { '@id': org['@id'] }, inLanguage: 'en',
         ...(product && { about: { '@type': 'Thing', name: product.name, url: product.url } }) },
       { '@type': 'BreadcrumbList', itemListElement: [['Home', `${SITE}/`], ['Blog', `${SITE}/blog`], [p.title, SITE + path]]
@@ -230,10 +263,13 @@ ${toc.map(h => `            <li><a href="#${h.id}">${h.html.replace(/<[^>]+>/g, 
     ] },
     head: `        <p class="crumb"><a href="/">Home</a> / <a href="/blog">Blog</a></p>
         <h1>${esc(p.title)}</h1>
-        <p>By <a href="/about">Fewer Labs</a>, <time datetime="${p.updated}">${p.updated === p.date ? '' : 'updated '}${niceDate(p.updated)}</time></p>`,
-    body: `      <article class="doc-in post">
-${contents}${html}${product ? promo(product) : ''}      </article>
-${more.length ? `      <nav class="doc-in" aria-labelledby="more"><h2 id="more">Read next</h2>
+        <p>By <a href="/about">Fewer Labs</a>, <time datetime="${p.updated}">${p.updated === p.date ? '' : 'updated '}${niceDate(p.updated)}</time>, ${p.minutes} min read</p>`,
+    body: `      <div class="cover">${picture(p, '(max-width: 1100px) 90vw, 976px', p.alt, true)}</div>
+      <div class="doc-in wide read${contents ? '' : ' plain'}">
+${contents}        <article class="post">
+${html}${product ? promo(product) : ''}        </article>
+      </div>
+${more.length ? `      <nav class="doc-in wide more" aria-labelledby="more"><h2 id="more">Read next</h2>
         <ul class="posts">
 ${more.map(card).join('')}        </ul>
       </nav>
@@ -243,12 +279,12 @@ ${more.map(card).join('')}        </ul>
 
 const blogLine = 'Word lists, game ideas and notes on the browser games and open-source tools we make at Fewer Labs.';
 await write('blog/index.html', shell({
-  path: '/blog', title: 'Blog: word lists and game ideas | Fewer Labs', description: blogLine, image: '/og.png', size: await sizeOf('/og.png'), imageAlt: 'Fewer Labs',
+  path: '/blog', wide: true, title: 'Blog: word lists and game ideas | Fewer Labs', description: blogLine, image: '/og.png', size: await sizeOf('/og.png'), imageAlt: 'Fewer Labs',
   data: { '@context': 'https://schema.org', '@type': 'Blog', name: 'Fewer Labs blog', url: `${SITE}/blog`, publisher: org,
     blogPost: posts.map(p => ({ '@type': 'BlogPosting', headline: p.title, url: `${SITE}/blog/${p.slug}`, datePublished: p.date })) },
   head: `        <h1>Blog</h1>\n        <p>${blogLine}</p>`,
-  body: `      <div class="doc-in">
-${posts.length ? `        <ul class="posts">\n${posts.map(card).join('')}        </ul>` : '        <p>The first post is on its way.</p>'}
+  body: `      <div class="doc-in wide">
+${posts.length ? newest(posts[0]) : '        <p>The first post is on its way.</p>'}${posts.length > 1 ? `        <ul class="posts">\n${posts.slice(1).map(card).join('')}        </ul>` : ''}
       </div>`,
 }));
 

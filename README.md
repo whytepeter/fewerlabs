@@ -48,16 +48,21 @@ description: One or two sentences, under 160 characters
 date: 2027-01-05
 product: draw-am
 phrase: nigerian charades words
+cover: jollof rice, danfo, owambe, dramatic slap
 ---
 ```
 
-`product` picks the card at the end of the post and its share picture (the list is `PRODUCTS` in `tools/blog.mjs`).
+`product` picks the card at the end of the post (the list is `PRODUCTS` in `tools/blog.mjs`).
+`cover` is four to six short words for the picture that `tools/covers.mjs` draws for the post, used on the blog, the
+homepage and shared links. Without it, the cover shows the product's screenshot, or its name.
 `phrase` is the Google search the post is for: the build warns when the title, description, address or opening leaves it
-out. Optional: `updated` (a date), `image` and `imageAlt` (another share picture, 1200 x 630) and `draft: true`, which
+out. Optional: `updated` (a date), `image` and `imageAlt` (your own cover, 1200 x 630) and `draft: true`, which
 keeps a post off the site.
+
+A list of eight or more short items, such as words to draw, shows as tiles.
 
 The build stops on a broken link to our own pages, a picture without alt text and headings that skip a level.
 
 After changing a post, run `npm install` once and then `npm run blog` in `tools/`. It writes the pages, `/blog`, the RSS
-feed, `sitemap.xml`, `404.html` and the newest posts on the homepage; commit them with the post. Vercel serves those files as they are and skips `tools/` and
+feed, the covers in `art/covers/`, `sitemap.xml`, `404.html` and the newest posts on the homepage; commit them with the post. Vercel serves those files as they are and skips `tools/` and
 `blog/posts/`.

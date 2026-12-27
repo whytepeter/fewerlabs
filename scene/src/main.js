@@ -17,7 +17,13 @@ const fallback = (section) => {
   $('canvas', section)?.remove()
   section.classList.add('flat')
 }
-const scene = (section, load) => load().catch((error) => { console.warn('3D scene unavailable:', error.message); fallback(section) })
+/** Can this device draw 3D with a real graphics chip? Asked once, before downloading any of the 3D code. */
+const chip = (() => {
+  const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true })
+  gl?.getExtension('WEBGL_lose_context')?.loseContext()
+  return !!gl
+})()
+const scene = (section, load) => (chip ? load() : Promise.reject(new Error('no graphics chip'))).catch((error) => { console.warn('3D scene unavailable:', error.message); fallback(section) })
 
 /** Waits until the page has loaded and the browser has a quiet moment, so the words are up first. */
 const settled = () => new Promise((go) => {
