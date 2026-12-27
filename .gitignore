@@ -2,3 +2,4 @@
 .vercel
 scene/node_modules
 scene/models
+tools/node_modules

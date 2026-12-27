@@ -1,0 +1,11 @@
+{
+  "name": "fewerlabs-site-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "blog": "node blog.mjs"
+  },
+  "dependencies": {
+    "marked": "^16.0.0"
+  }
+}

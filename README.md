@@ -35,3 +35,24 @@ Commit the rebuilt `assets/` with the change.
 ## Deploy
 
 Import this repo into Vercel (no framework, no build command) and add `fewerlabs.dev` and `www.fewerlabs.dev` as domains.
+
+## Blog
+
+Posts are Markdown files in `blog/posts/`. The file name is the address: `nigerian-charades-words.md` becomes
+`/blog/nigerian-charades-words`. Each one starts with:
+
+```
+---
+title: What people see in Google, under 60 characters
+description: One or two sentences, under 160 characters
+date: 2027-01-05
+product: draw-am
+---
+```
+
+`product` picks the card at the end of the post (the list is `PRODUCTS` in `tools/blog.mjs`). Optional: `updated`
+(a date), `image` (a share picture in this repo, `/og.png` otherwise) and `draft: true`, which keeps a post off the site.
+
+After changing a post, run `npm install` once and then `npm run blog` in `tools/`. It writes the pages, `/blog`, the RSS
+feed and `sitemap.xml`; commit them with the post. Vercel serves those files as they are and skips `tools/` and
+`blog/posts/`.
