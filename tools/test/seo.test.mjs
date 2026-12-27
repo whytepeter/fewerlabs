@@ -15,7 +15,7 @@ test('each problem is named', () => {
   const one = (more, words) => { const f = failing(more); assert.equal(f.length, 1, f.join('|')); assert.match(f[0], words); };
   one({ phrase: '' }, /search phrase/);
   one({ cover: 'one, two' }, /cover/);
-  one({ slug: 'something-else' }, /address/);
+  one({ slug: 'something-else' }, /slug/);
   one({ title: 'Test phrase words' }, /30 and 60/);
   one({ description: 'Short' }, /description/);
   one({ body: good.body.replace('## One', '# One\n\n## One') }, /only top heading/);

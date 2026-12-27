@@ -3,6 +3,7 @@
  * so what you preview is what goes live. It runs in Node and in the browser, so keep file access out of it.
  */
 import { Marked, marked } from 'marked';
+import { youtubeId } from './video.mjs';
 
 const SITE = 'https://fewerlabs.dev';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -32,10 +33,10 @@ const realDate = d => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(
 
 /** Why this can't be a post's address, or ''. */
 export function slugProblem(slug) {
-  if (!slug) return 'Add an address.';
+  if (!slug) return 'Add a slug.';
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return 'Use lower-case words and numbers with single hyphens between them.';
-  if (slug.length > 100) return 'Keep the address under 100 characters.';
-  if (['index', 'feed', 'img', 'live', 'moved', 'posts'].includes(slug)) return `The blog uses "${slug}" itself. Pick another address.`;
+  if (slug.length > 100) return 'Keep the slug under 100 characters.';
+  if (['index', 'feed', 'img', 'live', 'moved', 'posts'].includes(slug)) return `The blog uses "${slug}" itself. Pick another slug.`;
   return '';
 }
 
@@ -89,6 +90,21 @@ const renderer = {
   list(token) {
     if (token.ordered || token.items.length < 8 || token.items.some(i => i.text.length > 26 || i.text.includes('\n'))) return false;
     return `<ul class="words">\n${token.items.map(i => this.listitem(i)).join('')}</ul>\n`;
+  },
+  // A YouTube link on a line of its own becomes the video. It loads only when the reader gets near it.
+  paragraph({ tokens }) {
+    const [only] = tokens, id = tokens.length === 1 && only.type === 'link' && only.text === only.href && youtubeId(only.href);
+    return id ? `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0" title="YouTube video" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>\n` : false;
+  },
+  // > [!NOTE], [!TIP] and [!WARNING] are boxes set apart from the text, as on GitHub.
+  blockquote({ tokens }) {
+    const [first, ...rest] = tokens, lead = first?.type === 'paragraph' && first.tokens[0];
+    const found = lead?.type === 'text' && lead.raw.match(/^\[!(NOTE|TIP|WARNING)\]\s*/);
+    if (!found) return false;
+    const cut = s => s.slice(found[0].length);
+    const left = [...(cut(lead.raw) ? [{ ...lead, raw: cut(lead.raw), text: cut(lead.text) }] : []), ...first.tokens.slice(1)];
+    const name = found[1][0] + found[1].slice(1).toLowerCase();
+    return `<div class="callout ${name.toLowerCase()}" role="note"><p class="callout-name">${name}</p>\n${this.parser.parse([...(left.length ? [{ ...first, tokens: left }] : []), ...rest])}</div>\n`;
   },
   image({ href, text }) {
     const { width, height } = sizeOf(href);

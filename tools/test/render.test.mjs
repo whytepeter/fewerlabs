@@ -54,3 +54,18 @@ test('addresses', () => {
 test('finds uploaded pictures once each', () => {
   assert.deepEqual(picturesOf({ image: '/blog/img/a.jpg', body: '![x](/blog/img/b-1.webp) ![x](/blog/img/a.jpg) ![x](/art/c.webp)' }), ['a.jpg', 'b-1.webp']);
 });
+
+test('a YouTube link on its own line is the video; anywhere else it stays a link', () => {
+  const page = body => postPage({ ...post, body }, [post], site).match(/<article class="post">\n([\s\S]*?)<section|<article class="post">\n([\s\S]*?)<\/article>/)[0];
+  for (const link of ['https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42', 'https://youtu.be/dQw4w9WgXcQ', 'https://youtube.com/shorts/dQw4w9WgXcQ'])
+    assert.match(page(`Hi\n\n${link}\n\nBye`), /<div class="video"><iframe src="https:\/\/www\.youtube-nocookie\.com\/embed\/dQw4w9WgXcQ\?rel=0" title="YouTube video" loading="lazy"/);
+  for (const text of ['See https://youtu.be/dQw4w9WgXcQ', '[this](https://youtu.be/dQw4w9WgXcQ)', 'https://youtu.be.example.com/dQw4w9WgXcQ', 'https://youtu.be/short'])
+    assert.doesNotMatch(page(text), /<iframe/);
+});
+
+test('notes, tips and warnings are boxes; other quotes stay quotes', () => {
+  const page = body => postPage({ ...post, body }, [post], site);
+  assert.match(page('> [!TIP]\n>\n> Use **two**\n>\n> - or three'), /<div class="callout tip" role="note"><p class="callout-name">Tip<\/p>\n<p>Use <strong>two<\/strong><\/p>\n<ul>/);
+  assert.match(page('> [!NOTE]\n> Same line'), /Note<\/p>\n<p>Same line<\/p>/);
+  assert.match(page('> Just said'), /<blockquote>\n<p>Just said<\/p>/);
+});

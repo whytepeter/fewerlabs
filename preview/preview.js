@@ -4,7 +4,7 @@
  * set of checks, and nothing of this site runs inside the admin.
  *
  * The admin sends { type, id, ... } and gets { type: 'answer', id, ... } back:
- *   show    { post, posts, moves, pictures }  draws the post; answers { errors, advice }. `posts` are the published ones,
+ *   show    { post, posts, moves, pictures }  draws the post; answers { errors, advice, cover, slugProblem }. `posts` are the published ones,
  *           `moves` the old addresses that still work, `pictures` where uploaded pictures are until they are published
  *   parse   { files: [{ name, text }] }       reads Markdown files; answers { posts: [{ post } or { name, error }] }
  *   updated { post, live }                    answers { updated }: the date to publish a changed post with
@@ -12,7 +12,7 @@
  */
 import opentype from 'opentype.js';
 import { artSize, coverSvg, HEIGHT, WIDTH } from '../tools/cover-art.mjs';
-import { check, coverWords, FIELDS, frameOf, imagesOf, newestFirst, parse, picturesOf, postPage, present, PRODUCTS, slugProblem } from '../tools/render.mjs';
+import { check, coverWords, FIELDS, frameOf, imagesOf, newestFirst, parse, postPage, present, PRODUCTS, slugProblem } from '../tools/render.mjs';
 import { advice, linksOf, updatedFor } from '../tools/seo.mjs';
 
 /* global PARENTS */
@@ -76,7 +76,7 @@ async function show({ post, posts, moves, pictures }) {
   }
   document.body.replaceChildren(...body.childNodes);
   document.title = post.title || 'Blog preview';
-  return { errors, advice: advice(post, path => works.get(path) ?? true), used: picturesOf(post), slugProblem: slugProblem(post.slug) };
+  return { errors, advice: advice(post, path => works.get(path) ?? true), cover: shown.picture, slugProblem: slugProblem(post.slug) };
 }
 
 const actions = {
@@ -85,7 +85,7 @@ const actions = {
     try {
       const { draft: _, ...post } = parse(name.replace(/\.md$/i, ''), text);
       const problem = slugProblem(post.slug);
-      return problem ? { name, error: `The file name is the post’s address. ${problem}` } : { name, post };
+      return problem ? { name, error: `The file name is the post’s slug. ${problem}` } : { name, post };
     } catch (err) { return { name, error: err.message }; }
   }) }),
   updated: ({ post, live }) => ({ updated: updatedFor(post, live) }),
@@ -106,6 +106,6 @@ addEventListener('message', event => {
 addEventListener('click', event => { const a = event.target.closest?.('a'); if (a && !a.getAttribute('href')?.startsWith('#')) event.preventDefault(); });
 
 if (parent !== window) {
-  const products = Object.entries(PRODUCTS).map(([id, p]) => ({ id, name: p.name }));
+  const products = Object.entries(PRODUCTS).map(([id, p]) => ({ id, name: p.name, url: p.url }));
   for (const origin of PARENTS) parent.postMessage({ type: 'ready', products, fields: FIELDS }, origin);
 }

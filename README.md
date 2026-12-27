@@ -1,16 +1,19 @@
 # fewerlabs.dev
 
-The Fewer Labs homepage: one static page with three real-time 3D scenes, plus three plain pages. It deploys as plain files, with no build step.
+The Fewer Labs homepage with three real-time 3D scenes, three plain pages, and the blog. Vercel runs `tools/build.mjs`, which copies the site into `dist/` and adds the blog's finished pages. Visitors only ever get plain files.
 
 - `index.html`, `site.css`: the page
 - `assets/js/`: the bundled scripts, built from `scene/src/` and committed
 - `assets/models/`: Maskbound's fighters and masks, and Air Riot's aircraft, packed from the game repos
 - `media/`: gameplay loops, their posters, and the still pictures shown when WebGL is missing
-- `scene/`: source and tools for the 3D scenes (not deployed, see `.vercelignore`)
+- `scene/`: source and tools for the 3D scenes (not deployed)
 - `art/`: game artwork for the cards
 - `fonts/`: Anybody, Geist and Geist Mono, self-hosted (SIL Open Font License, see the two licence files)
 - `og.png`: the 1200×630 link-preview image
-- `robots.txt`, `sitemap.xml`, `site.webmanifest`: crawler and install files
+- `robots.txt`, `sitemap.xml`, `site.webmanifest`: crawler and install files. The build adds the posts to the sitemap
+- `tools/`: the build, the blog's renderer and its tests. `preview/` is the hidden page the blog's editor shows posts on
+- `firebase/`: the blog's security rules and its Firebase settings
+- `api/moved.mjs`: sends readers from a post's old slug to its new one
 - `ads.txt`: the AdSense seller line for publisher pub-5062449177712476; it covers the subdomains too
 - `privacy.html`, `about.html`, `contact.html`: served at `/privacy`, `/about` and `/contact`. Keep the policy true to what the games do: if a game starts collecting something new, add it and change the date. The footer is copied into each page, so change it in all four
 - `vercel.json`: cache headers and clean URLs (the `www` ↔ apex redirect is set in Vercel's Domains settings, not here, so the two can't loop)
@@ -18,8 +21,12 @@ The Fewer Labs homepage: one static page with three real-time 3D scenes, plus th
 ## Run locally
 
 ```bash
-python3 -m http.server 5196
+cd tools && npm install
+npm run build    # writes dist/
+python3 -m http.server 5196 --directory ../dist
 ```
+
+For the homepage alone, serving this folder without a build is enough.
 
 ## Change the 3D scenes
 
@@ -34,12 +41,52 @@ Commit the rebuilt `assets/` with the change.
 
 ## Deploy
 
-Import this repo into Vercel (no framework, no build command) and add `fewerlabs.dev` and `www.fewerlabs.dev` as domains.
+Vercel builds on every push, with the settings in `vercel.json`. If a build fails, the last good site stays up.
+The domains are `fewerlabs.dev` and `www.fewerlabs.dev`.
 
 ## Blog
 
-Posts are Markdown files in `blog/posts/`. The file name is the address: `nigerian-charades-words.md` becomes
-`/blog/nigerian-charades-words`. Each one starts with:
+Posts are written in the Draw Am admin, under **Content > Fewer Labs blog** (https://admin.drawam.app/blog). They are kept
+in Firebase. Publishing asks Vercel to rebuild this site, so every post is a finished HTML page and nothing is
+fetched from Firebase while someone reads.
+
+### Writing a post
+
+1. **New post.** Type the title, the description under it, and the text. `/` opens the blocks: headings, lists, pictures,
+   YouTube videos, notes, tips, warnings, tables, quotes and code. Select words to format or link them; the link box finds
+   our products and posts by name. The dots beside a block move it, change its kind or delete it.
+2. The panel has the rest. The **slug** is made from the title. **Words on the cover** draws the cover, or upload your own
+   (1200 x 630 or more). **Search phrase** is the Google search the post is for.
+3. **Preview** saves the post and opens it in a new tab as the site will show it, at computer or phone size.
+4. **Publish.** "Before publishing" lists what must be fixed first. The site changes in a minute or two.
+
+A list of eight or more short items, such as words to draw, shows as tiles. Changing a published post's slug leaves a
+permanent redirect. Unpublishing takes the post off the site, the sitemap and the feed, and keeps it as a draft.
+
+### Setting it up, once
+
+Use a Firebase project of its own. The rules here would replace the rules of any project they are deployed to.
+
+1. In the Firebase console, create the project and move it to the Blaze plan, which Storage needs. Small use stays free; set a budget alert.
+2. Authentication: turn on Google. Under Settings > Authorised domains, add `admin.drawam.app` and `admin-staging.drawam.app`.
+3. Create Firestore and Storage.
+4. Deploy the rules. Say yes when it asks to let Storage read Firestore.
+   ```bash
+   firebase deploy --only firestore:rules,storage --config firebase/firebase.json --project PROJECT_ID
+   ```
+5. In Firestore, start a collection called `admins`. Add a document whose ID is your Google address, in lower case. It needs no fields.
+   Anyone listed there can write; nobody can add to the list from the admin.
+6. Add a web app to the project and copy its settings into `firebase/web-config.json` here and into
+   `apps/admin/src/features/blog/config.ts` in the Draw Am repo. They are public values, not secrets.
+7. Push this repo, then the Draw Am admin.
+8. In Vercel, this project's Settings > Git > Deploy Hooks: make a hook for the live branch. Paste it on the blog's first page
+   in the admin, under Publishing. Treat it like a password: anyone who has it can start a build.
+
+### Markdown posts
+
+Until `firebase/web-config.json` is filled in, the blog is built from the Markdown files in `blog/posts/`. After that, the
+posts come from Firebase, and the build stops if a file in `blog/posts/` is not published there. To move them: **Add Markdown
+files** on the blog's first page, publish each one, then delete the files.
 
 ```
 ---
@@ -52,17 +99,21 @@ cover: jollof rice, danfo, owambe, dramatic slap
 ---
 ```
 
-`product` picks the card at the end of the post (the list is `PRODUCTS` in `tools/blog.mjs`).
-`cover` is four to six short words for the picture that `tools/covers.mjs` draws for the post, used on the blog, the
-homepage and shared links. Without it, the cover shows the product's screenshot, or its name.
-`phrase` is the Google search the post is for: the build warns when the title, description, address or opening leaves it
-out. Optional: `updated` (a date), `image` and `imageAlt` (your own cover, 1200 x 630) and `draft: true`, which
-keeps a post off the site.
+The file name is the slug. `product` is one of `PRODUCTS` in `tools/render.mjs`. Optional: `updated`, `image`, `imageAlt` and
+`draft: true`. A YouTube link on a line of its own shows as the video. `> [!NOTE]`, `> [!TIP]` and `> [!WARNING]` start a box.
 
-A list of eight or more short items, such as words to draw, shows as tiles.
+### Working on the blog
 
-The build stops on a broken link to our own pages, a picture without alt text and headings that skip a level.
+```bash
+cd tools
+npm run cms            # Firebase emulators and the site on http://localhost:5197 (needs the Firebase CLI and Java)
+npm test               # the renderer and the search checks
+npm run test:rules     # who may read and write
+npm run test:publish   # from Firebase to finished pages, with redirects
+```
 
-After changing a post, run `npm install` once and then `npm run blog` in `tools/`. It writes the pages, `/blog`, the RSS
-feed, the covers in `art/covers/`, `sitemap.xml`, `404.html` and the newest posts on the homepage; commit them with the post. Vercel serves those files as they are and skips `tools/` and
-`blog/posts/`.
+With `npm run cms` running, start the Draw Am admin in development and open its Blog page. "Test owner" signs in without
+Google. Publishing there rebuilds only your local copy, and everything is thrown away when it stops.
+
+`tools/render.mjs` is the only code that draws a post. The build uses it, and so does `preview/`, the page the admin shows in a
+frame. A new kind of block needs a change there and in the admin's `features/blog/editor/`.

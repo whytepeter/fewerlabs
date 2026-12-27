@@ -53,14 +53,14 @@ export function advice(post, exists) {
   if (!phrase) item(false, 'Add the search phrase this post should be found for.');
   else {
     item(hasPhrase(post.title, phrase), 'Use the search phrase in the title.');
-    item(hasPhrase(post.slug.replaceAll('-', ' '), phrase), 'Use the search phrase in the address.');
+    item(hasPhrase(post.slug.replaceAll('-', ' '), phrase), 'Use the search phrase in the slug.');
     item(hasPhrase(first, phrase), 'Use the search phrase in the first paragraph.');
   }
   item(post.title.length >= 30 && post.title.length <= 60, 'Keep the title between 30 and 60 characters, so Google shows all of it.');
   item(post.description.length >= 70 && post.description.length <= 160, 'Keep the description between 70 and 160 characters.');
-  item(headings.every(h => h.depth > 1), 'The title is the page\u2019s only top heading. Start sections with ##.', true);
-  item(headings.every((h, i) => h.depth <= (i ? headings[i - 1].depth : 1) + 1), 'Don\u2019t skip a heading level: ### goes under ##.', true);
-  item(images.every(i => i.alt), 'Describe every picture, between the [ ], for Google and for people who can\u2019t see it.', true);
+  item(headings.every(h => h.depth > 1), 'The title is the page\u2019s only top heading. Start sections with a smaller one.', true);
+  item(headings.every((h, i) => h.depth <= (i ? headings[i - 1].depth : 1) + 1), 'Don\u2019t skip a heading level: a subheading goes under a heading.', true);
+  item(images.every(i => i.alt), 'Describe every picture, for Google and for people who can\u2019t see it.', true);
   const words = (post.cover ?? '').split(',').filter(w => w.trim());
   if (!post.image) item(words.length >= 4 && words.length <= 6 && words.every(w => w.trim().length <= 22), 'Give the cover four to six short words, with commas between them.');
   item(Boolean(product), 'Pick the product this post is about.');
