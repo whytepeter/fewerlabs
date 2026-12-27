@@ -7,6 +7,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { extname } from 'node:path';
+import moved from '../api/moved.mjs';
 
 process.env.CMS_EMULATORS = '1';
 const { cms } = await import('./config.mjs');
@@ -40,5 +41,7 @@ createServer(async (req, res) => {
     const data = file.href.startsWith(dist.href) && await readFile(file).catch(() => null);
     if (data) return res.writeHead(200, { 'content-type': TYPES[extname(name)] ?? 'application/octet-stream' }).end(data);
   }
-  res.writeHead(404, { 'content-type': 'text/plain' }).end('Not found');
+  const slug = path.match(/^\/blog\/([^/]+)$/)?.[1];
+  if (slug) { req.url = `/api/moved?slug=${encodeURIComponent(slug)}`; return moved(req, res); }
+  res.writeHead(404, { 'content-type': TYPES['.html'] }).end(await readFile(new URL('404.html', dist)));
 }).listen(PORT, '127.0.0.1', () => console.log(`\nCMS: http://localhost:${PORT}/admin   (Ctrl+C to stop)\n`));

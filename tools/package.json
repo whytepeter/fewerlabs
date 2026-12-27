@@ -6,7 +6,8 @@
     "build": "node build.mjs",
     "cms": "firebase emulators:exec --project demo-fewerlabs-blog --config ../firebase/firebase.json 'node dev.mjs'",
     "test": "node --test test/render.test.mjs test/seo.test.mjs",
-    "test:rules": "firebase emulators:exec --project demo-fewerlabs-blog --config ../firebase/firebase.json 'node --test test/rules.test.mjs'"
+    "test:rules": "firebase emulators:exec --project demo-fewerlabs-blog --config ../firebase/firebase.json 'node --test test/rules.test.mjs'",
+    "test:publish": "firebase emulators:exec --project demo-fewerlabs-blog --config ../firebase/firebase.json 'node --test test/publish.test.mjs'"
   },
   "dependencies": {
     "esbuild": "^0.28.2",
