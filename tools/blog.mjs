@@ -80,6 +80,13 @@ const renderer = {
     if (token.ordered || token.items.length < 8 || token.items.some(i => i.text.length > 26 || i.text.includes('\n'))) return false;
     return `<ul class="words">\n${token.items.map(i => this.listitem(i)).join('')}</ul>\n`;
   },
+  // ```chat is a message to copy or send on WhatsApp; ```answers keeps its text closed until it is asked for.
+  code({ text, lang }) {
+    const copy = '<button type="button" class="copy-it">Copy</button>';
+    if (lang === 'chat') return `<div class="chat"><p class="msg">${esc(text)}</p><div class="chat-row">${copy}<a href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener nofollow">Send on WhatsApp</a></div></div>\n`;
+    if (lang === 'answers') return `<details class="chat"><summary>Show the answers</summary><p class="msg">${esc(text)}</p><div class="chat-row">${copy}</div></details>\n`;
+    return false;
+  },
   link({ href, tokens }) {
     return `<a href="${from(esc(href), slugNow)}">${this.parser.parseInline(tokens)}</a>`;
   },
@@ -179,6 +186,16 @@ ${product?.room ? `  <p>${product.room[0]} <a href="${from(product.url, slug)}">
     next();
     box.hidden = false;
   });
+</script>
+`;
+
+/** Makes the Copy buttons of ```chat and ```answers blocks work. */
+const copying = `<script>
+  for (const b of document.querySelectorAll('.copy-it')) b.onclick = async () => {
+    try { await navigator.clipboard.writeText(b.closest('.chat').querySelector('.msg').textContent); b.textContent = 'Copied'; }
+    catch { b.textContent = 'Press and hold the text to copy'; }
+    setTimeout(() => { b.textContent = 'Copy'; }, 2000);
+  };
 </script>
 `;
 
@@ -341,6 +358,7 @@ for (const p of posts) {
     if (!html.includes('class="words"')) fail(`${p.slug}.md: the generator needs at least one list of eight or more short words`);
     html = html.replace('<h2', () => `${generator(product, p.slug)}<h2`);
   }
+  if (html.includes('class="copy-it"')) html += copying;
   const contents = toc.length < 4 ? '' : `        <nav class="toc" aria-labelledby="contents"><h2 id="contents">In this post</h2>
           <ol>
 ${toc.map(h => `            <li><a href="#${h.id}">${h.html.replace(/<[^>]+>/g, '')}</a></li>\n`).join('')}          </ol>
