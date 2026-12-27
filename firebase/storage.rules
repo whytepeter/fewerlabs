@@ -1,0 +1,22 @@
+rules_version = '2';
+
+// Pictures for the blog. One is private until a published post uses it: publishing sets its
+// "published" metadata to "true", and the site build can then copy it.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function admin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && firestore.exists(/databases/(default)/documents/admins/$(request.auth.token.email.lower()));
+    }
+
+    match /blog/img/{name} {
+      allow get: if resource.metadata.published == 'true' || admin();
+      allow create, update: if admin()
+        && name.matches('^[a-z0-9-]+[.](png|jpg|webp)$')
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType in ['image/png', 'image/jpeg', 'image/webp'];
+      allow delete: if admin();
+    }
+  }
+}

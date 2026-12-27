@@ -3,3 +3,6 @@
 scene/node_modules
 scene/models
 tools/node_modules
+dist
+dist.next
+*-debug.log

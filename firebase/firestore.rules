@@ -1,0 +1,60 @@
+rules_version = '2';
+
+// The fewerlabs.dev blog.
+//   admins/{email}     who may use the CMS. Added by hand in the Firebase console; the document can be empty
+//   posts/{slug}       the copy being written. Admins only, so nobody else can read a draft
+//   published/{slug}   the copy that is on the site. Anyone can read it, and the site build does
+//   settings/publish   the Vercel deploy hook. Admins only: whoever has it can start a deploy
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function admin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email.lower()));
+    }
+    function text(d, field, max) {
+      return d[field] is string && d[field].size() <= max;
+    }
+    function goodSlug(slug) {
+      return slug.size() <= 100 && slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$')
+        && !(slug in ['index', 'feed', 'img', 'live', 'posts']);
+    }
+    function goodPost(d) {
+      return text(d, 'title', 300) && text(d, 'description', 1000) && text(d, 'date', 10) && text(d, 'updated', 10)
+        && text(d, 'product', 40) && text(d, 'image', 300) && text(d, 'body', 500000);
+    }
+    function fields() {
+      return ['title', 'description', 'date', 'updated', 'product', 'image', 'body'];
+    }
+
+    // Lets the CMS tell "you are signed in but not an admin" from a fault. Nobody can write here.
+    match /admins/{email} {
+      allow get: if request.auth != null && request.auth.token.email.lower() == email;
+    }
+
+    match /posts/{slug} {
+      allow read, delete: if admin();
+      allow create, update: if admin() && goodSlug(slug) && goodPost(request.resource.data)
+        && request.resource.data.keys().hasOnly(fields().concat(['savedAt']))
+        && request.resource.data.savedAt == request.time;
+    }
+
+    match /published/{slug} {
+      allow read: if true;
+      allow delete: if admin();
+      allow create, update: if admin() && goodSlug(slug) && goodPost(request.resource.data)
+        && request.resource.data.keys().hasOnly(fields().concat(['version', 'publishedAt']))
+        && text(request.resource.data, 'version', 40)
+        && request.resource.data.publishedAt == request.time
+        && request.resource.data.title != '' && request.resource.data.description != ''
+        && request.resource.data.body != ''
+        && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    match /settings/publish {
+      allow read, delete: if admin();
+      allow create, update: if admin() && request.resource.data.keys().hasOnly(['hook'])
+        && text(request.resource.data, 'hook', 500);
+    }
+  }
+}
