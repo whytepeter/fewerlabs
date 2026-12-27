@@ -19,7 +19,7 @@ const fail = msg => { console.error(`blog: ${msg}`); process.exit(1); };
 
 // What a post can promote, set with `product:` in its front matter.
 const PRODUCTS = {
-  'draw-am': { name: 'Draw Am', url: 'https://www.drawam.app/', art: '/art/draw-am.webp', line: 'Draw and guess with your friends. Share a link and start; there’s no sign-up.', cta: 'Play Draw Am' },
+  'draw-am': { name: 'Draw Am', url: 'https://www.drawam.app/', art: '/art/draw-am.webp', line: 'Draw and guess with your friends. Share a link and start; there’s no sign-up.', cta: 'Play Draw Am', solo: ['https://www.drawam.app/daily', 'On your own? Draw today’s word'] },
   'street-clash': { name: 'Street Clash', url: 'https://streetclash.fewerlabs.dev/', art: '/art/street-clash.webp', line: 'Jetpack gunfights on Lagos streets, with other players.', cta: 'Play Street Clash' },
   'deep-dive': { name: 'Deep Dive', url: 'https://deepdive.fewerlabs.dev/', art: '/media/deep-dive.webp', line: 'Dive a darkening trench with one button.', cta: 'Play Deep Dive' },
   ripple: { name: 'Ripple', url: 'https://ripple.fewerlabs.dev/', art: '/media/ripple.webp', line: 'Tap ripples to push paper boats home. A calm puzzle.', cta: 'Play Ripple' },
@@ -63,6 +63,7 @@ const sizeOf = async src => {
 
 let used; // heading ids on the page being built
 let toc; // its ## headings
+let slugNow; // its address
 const idOf = text => text.toLowerCase().replace(/<[^>]+>|&[^;]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const renderer = {
   heading({ tokens, depth }) {
@@ -79,6 +80,9 @@ const renderer = {
     if (token.ordered || token.items.length < 8 || token.items.some(i => i.text.length > 26 || i.text.includes('\n'))) return false;
     return `<ul class="words">\n${token.items.map(i => this.listitem(i)).join('')}</ul>\n`;
   },
+  link({ href, tokens }) {
+    return `<a href="${from(esc(href), slugNow)}">${this.parser.parseInline(tokens)}</a>`;
+  },
   image({ href, text }) {
     const { width, height } = sizes.get(href);
     return `<img src="${esc(href)}" alt="${esc(text)}" width="${width}" height="${height}" loading="lazy" />`;
@@ -91,6 +95,90 @@ const niceDate = d => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { d
 const home = await read('index.html');
 const logo = home.match(/  <svg width="0" height="0"[\s\S]*?<\/svg>\n/)?.[0] ?? fail('no logo symbol in index.html');
 const footer = home.match(/  <footer>[\s\S]*?<\/footer>\n/)?.[0] ?? fail('no footer in index.html');
+
+/** The bar that fills as you read, and the current section in the contents list. It ends where the article ends. */
+const reading = `  <div class="progress" aria-hidden="true"></div>
+  <script>
+    {
+      const post = document.querySelector('.post'), bar = document.querySelector('.progress');
+      const heads = [...post.querySelectorAll('h2[id]')], links = [...document.querySelectorAll('.toc a')];
+      let due = 0;
+      const draw = () => {
+        due = 0;
+        const end = post.getBoundingClientRect().bottom + scrollY - innerHeight;
+        bar.style.transform = \`scaleX(\${end > 0 ? Math.min(1, Math.max(0, scrollY / end)) : 1})\`;
+        const now = heads.filter(h => h.getBoundingClientRect().top < innerHeight * 0.35).pop();
+        for (const a of links) a.hash === '#' + now?.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+      };
+      const ask = () => { due ||= requestAnimationFrame(draw); };
+      addEventListener('scroll', ask, { passive: true });
+      addEventListener('resize', ask);
+      addEventListener('load', ask);
+      draw();
+    }
+  </script>
+`;
+
+/** `generator: true`: random words from the post's own word lists, with a timer. Without scripts the lists still work. */
+const generator = (product, slug) => `<section class="gen" aria-label="Random word generator" hidden>
+  <div class="gen-picks" role="group" aria-label="Kind of word"></div>
+  <button class="gen-word" type="button" aria-live="polite" title="Tap to hide or show the word"></button>
+  <div class="gen-row"><button class="gen-next" type="button">New word</button><button class="gen-time" type="button">Start 75 seconds</button><button class="gen-print" type="button">Print the list</button></div>
+${product ? `  <p>Friends not in the room? <a href="${from(product.url, slug)}">Play it online in ${product.name}</a></p>\n` : ''}</section>
+<script>
+  addEventListener('DOMContentLoaded', () => {
+    const box = document.querySelector('.gen'), $ = c => box.querySelector('.gen-' + c), word = $('word'), time = $('time');
+    const decks = { All: [] };
+    for (const list of document.querySelectorAll('.post .words')) {
+      let h = list;
+      while (h && h.tagName !== 'H2') h = h.previousElementSibling;
+      const words = [...list.children].map(li => li.textContent.trim());
+      (decks[h.textContent] ??= []).push(...words);
+      decks.All.push(...words);
+    }
+    let pick = 'All', left = [], now = '', hidden = false, clock = 0;
+    const show = () => { word.textContent = hidden ? 'Hidden. Tap to show' : now; word.classList.toggle('off', hidden); };
+    const stop = text => { clearInterval(clock); clock = 0; time.textContent = text; };
+    const next = () => {
+      if (!left.length) left = decks[pick].filter(w => w !== now).sort(() => Math.random() - 0.5);
+      now = left.pop();
+      hidden = false;
+      stop('Start 75 seconds');
+      show();
+    };
+    for (const name of Object.keys(decks)) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = name;
+      b.setAttribute('aria-pressed', name === pick);
+      b.onclick = () => {
+        pick = name;
+        left = [];
+        now = '';
+        for (const x of $('picks').children) x.setAttribute('aria-pressed', x === b);
+        next();
+      };
+      $('picks').append(b);
+    }
+    word.onclick = () => { hidden = !hidden; show(); };
+    $('next').onclick = next;
+    $('print').onclick = () => print();
+    time.onclick = () => {
+      if (clock) return stop('Start 75 seconds');
+      const end = Date.now() + 75000;
+      const tick = () => {
+        const s = Math.ceil((end - Date.now()) / 1000);
+        if (s > 0) time.textContent = s + ' seconds. Stop';
+        else { stop('Time! Start again'); navigator.vibrate?.(400); }
+      };
+      clock = setInterval(tick, 250);
+      tick();
+    };
+    next();
+    box.hidden = false;
+  });
+</script>
+`;
 
 const shell = ({ path, title, description, image, size, imageAlt, type = 'website', extra = '', data, head, body, wide = false }) => `<!doctype html>
 <html lang="en">
@@ -147,17 +235,19 @@ ${body}
     </div>
   </main>
 
-${footer}</body>
+${footer}${type === 'article' ? reading : ''}</body>
 </html>
 `;
 
 const org = { '@type': 'Organization', '@id': `${SITE}/#org`, name: 'Fewer Labs', url: `${SITE}/`, logo: `${SITE}/icon-512.png` };
 
-const promo = p => `        <aside class="promo">
+/** Our own links say which post sent the player, so the game's numbers can show which posts work. */
+const from = (url, slug) => /^https:\/\/([a-z]+\.)?(drawam\.app|fewerlabs\.dev)\//.test(url) ? `${url}?utm_source=fewerlabs&amp;utm_medium=blog&amp;utm_campaign=${slug}` : url;
+const promo = (p, slug) => `        <aside class="promo">
 ${p.art ? `          <img src="${p.art}" alt="${p.name}" width="${sizes.get(p.art).width}" height="${sizes.get(p.art).height}" loading="lazy" />\n` : ''}          <div>
             <p class="promo-name">${p.name}</p>
             <p>${p.line}</p>
-            <a class="btn solid" href="${p.url}">${p.cta}</a>
+            <a class="btn solid" href="${from(p.url, slug)}">${p.cta}</a>${p.solo ? `\n            <a class="solo" href="${from(p.solo[0], slug)}">${p.solo[1]}</a>` : ''}
           </div>
         </aside>
 `;
@@ -243,7 +333,12 @@ for (const p of posts) {
   const product = PRODUCTS[p.product];
   used = new Set(['doc', 'logo', 'more', 'contents']);
   toc = [];
-  const html = marked.parse(p.body);
+  slugNow = p.slug;
+  let html = marked.parse(p.body);
+  if (p.generator === 'true') {
+    if (!html.includes('class="words"')) fail(`${p.slug}.md: the generator needs at least one list of eight or more short words`);
+    html = html.replace('<h2', () => `${generator(product, p.slug)}<h2`);
+  }
   const contents = toc.length < 4 ? '' : `        <nav class="toc" aria-labelledby="contents"><h2 id="contents">In this post</h2>
           <ol>
 ${toc.map(h => `            <li><a href="#${h.id}">${h.html.replace(/<[^>]+>/g, '')}</a></li>\n`).join('')}          </ol>
@@ -267,7 +362,7 @@ ${toc.map(h => `            <li><a href="#${h.id}">${h.html.replace(/<[^>]+>/g, 
     body: `      <div class="cover">${picture(p, '(max-width: 1100px) 90vw, 976px', p.alt, true)}</div>
       <div class="doc-in wide read${contents ? '' : ' plain'}">
 ${contents}        <article class="post">
-${html}${product ? promo(product) : ''}        </article>
+${html}${product ? promo(product, p.slug) : ''}        </article>
       </div>
 ${more.length ? `      <nav class="doc-in wide more" aria-labelledby="more"><h2 id="more">Read next</h2>
         <ul class="posts">

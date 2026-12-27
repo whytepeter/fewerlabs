@@ -184,6 +184,8 @@ p { text-wrap: pretty; }
 .toc ol { list-style: none; padding: 0; margin: 0; }
 .doc-body .toc a { color: var(--soft); text-decoration: none; }
 .doc-body .toc a:hover { color: var(--ink); text-decoration: underline; }
+.doc-body .toc a[aria-current] { color: var(--ink); font-weight: 600; }
+.progress { position: fixed; z-index: 20; inset: 0 0 auto; height: 5px; background: #ffc21f; transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
 .post { font-size: 1.125rem; line-height: 1.7; }
 .post > p:first-child { font-size: 1.3125rem; line-height: 1.55; }
 .post h2, .post h3 { scroll-margin-top: 28px; }
@@ -201,7 +203,7 @@ p { text-wrap: pretty; }
 .promo img { margin: 0; width: 100%; height: auto; }
 .promo p { font-size: 1.0625rem; line-height: 1.5; }
 .promo .promo-name { font: 800 1.7rem/1.1 Anybody, Geist, sans-serif; font-stretch: 125%; }
-.doc-body .promo .btn.solid { margin: 18px 0 0; background: #fff; color: var(--ink); }
+.doc-body .promo .btn.solid { margin: 18px 18px 0 0; background: #fff; color: var(--ink); }
 .more { margin-top: clamp(64px, 8vw, 110px); }
 .doc-body .more h2 { margin: 0 0 1em; font-size: clamp(1.5rem, 2.6vw, 1.9rem); }
 .newest { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: center; border-radius: var(--round); overflow: hidden; background: #fff; text-decoration: none; }
@@ -218,6 +220,30 @@ p { text-wrap: pretty; }
 .posts img { width: 100%; border-radius: 18px; margin-bottom: 8px; }
 .posts strong { font: 800 1.2rem/1.2 Anybody, Geist, sans-serif; font-stretch: 118%; letter-spacing: -.02em; text-wrap: balance; }
 .posts span { color: var(--soft); line-height: 1.5; }
+.promo .solo { display: inline-block; margin-top: 14px; color: #fff; }
+.doc-body .promo .solo { color: #fff; }
+.gen { margin: 2em 0 1em; padding: clamp(18px, 3vw, 30px); border-radius: var(--round); background: linear-gradient(135deg, #2c68ee, #1a49cf); color: #fff; text-align: center; }
+.gen[hidden] { display: none; }
+.gen button { font: 600 1rem/1.2 Geist, sans-serif; cursor: pointer; border: 0; min-height: 46px; padding: 0 18px; border-radius: 13px; color: #fff; background: rgb(8 22 74 / .36); transition: background-color .2s, transform .2s var(--out); }
+.gen button:active { transform: scale(.97); }
+.gen button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.gen-picks, .gen-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.gen-picks button { min-height: 44px; padding: 0 14px; font-size: .9375rem; font-weight: 500; }
+.gen-picks [aria-pressed=true] { background: #fff; color: var(--ink); }
+.gen .gen-word { display: grid; place-items: center; width: 100%; min-height: 168px; margin: 20px 0 32px; padding: 20px; border-radius: 28px; background: #fff; color: var(--ink); box-shadow: 0 14px 0 #a9bdf0; font: 800 clamp(1.7rem, 6vw, 3.1rem)/1.1 Anybody, Geist, sans-serif; font-stretch: 125%; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.gen .gen-word.off { color: #6b7896; font: 500 1.125rem/1.4 Geist, sans-serif; letter-spacing: 0; }
+.gen .gen-next { background: #ffc21f; color: var(--ink); }
+.gen .gen-time { font-variant-numeric: tabular-nums; }
+.gen p { margin: 20px 0 0; font-size: 1rem; }
+.doc-body .gen a { color: #fff; }
+@media print {
+  body { background: #fff; }
+  .post::after { content: 'Play online with friends: www.drawam.app'; display: block; margin-top: 2em; }
+  .bar, .skip, .cover, .crumb, .toc, .gen, .promo, .more, .progress, footer { display: none !important; }
+  .doc-head, .doc-body { padding: 0; color: #000; background: none; }
+  .read { display: block; }
+  .doc-body .words li { padding: 10px 14px; border: 1px solid #888; box-shadow: none; break-inside: avoid; }
+}
 @media (hover: hover) {
   .newest img, .posts img { transition: transform .5s var(--out); }
   .posts a:hover img { transform: translateY(-5px); }
