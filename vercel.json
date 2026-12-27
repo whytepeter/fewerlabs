@@ -3,6 +3,9 @@
   "installCommand": "npm ci --prefix tools",
   "buildCommand": "node tools/build.mjs",
   "outputDirectory": "dist",
+  "functions": {
+    "api/moved.mjs": { "includeFiles": "dist/{404.html,blog/moved.json}" }
+  },
   "cleanUrls": true,
   "trailingSlash": false,
   "headers": [
