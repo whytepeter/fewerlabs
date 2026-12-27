@@ -1,6 +1,6 @@
 # fewerlabs.dev
 
-The Fewer Labs homepage: one static page with three real-time 3D scenes. It deploys as plain files, with no build step.
+The Fewer Labs homepage: one static page with three real-time 3D scenes, plus three plain pages. It deploys as plain files, with no build step.
 
 - `index.html`, `site.css`: the page
 - `assets/js/`: the bundled scripts, built from `scene/src/` and committed
@@ -12,8 +12,8 @@ The Fewer Labs homepage: one static page with three real-time 3D scenes. It depl
 - `og.png`: the 1200×630 link-preview image
 - `robots.txt`, `sitemap.xml`, `site.webmanifest`: crawler and install files
 - `ads.txt`: the AdSense seller line for publisher pub-5062449177712476; it covers the subdomains too
-- `/privacy`, `/about`, `/contact`: redirect to the pages on games.fewerlabs.dev (see `vercel.json`)
-- `vercel.json`: cache headers and the policy-page redirects (the `www` ↔ apex redirect is set in Vercel's Domains settings, not here, so the two can't loop)
+- `privacy.html`, `about.html`, `contact.html`: served at `/privacy`, `/about` and `/contact`. Keep the policy true to what the games do: if a game starts collecting something new, add it and change the date. The footer is copied into each page, so change it in all four
+- `vercel.json`: cache headers and clean URLs (the `www` ↔ apex redirect is set in Vercel's Domains settings, not here, so the two can't loop)
 
 ## Run locally
 
