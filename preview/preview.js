@@ -12,7 +12,7 @@
  */
 import opentype from 'opentype.js';
 import { artSize, coverSvg, HEIGHT, WIDTH } from '../tools/cover-art.mjs';
-import { check, coverWords, FIELDS, frameOf, imagesOf, newestFirst, parse, postPage, present, PRODUCTS, slugProblem } from '../tools/render.mjs';
+import { check, coverWords, FIELDS, frameOf, imagesOf, newestFirst, parse, postPage, present, PRODUCTS, runGenerator, slugProblem } from '../tools/render.mjs';
 import { advice, linksOf, updatedFor } from '../tools/seo.mjs';
 
 /* global PARENTS */
@@ -75,6 +75,7 @@ async function show({ post, posts, moves, pictures }) {
     img.removeAttribute('loading');
   }
   document.body.replaceChildren(...body.childNodes);
+  if (document.querySelector('.gen')) runGenerator();
   document.title = post.title || 'Blog preview';
   return { errors, advice: advice(post, path => works.get(path) ?? true), cover: shown.picture, slugProblem: slugProblem(post.slug) };
 }

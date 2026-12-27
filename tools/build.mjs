@@ -33,8 +33,8 @@ async function build() {
   if (cms) {
     posts = await cmsPosts(cms);
     const left = files.filter(p => !p.draft && !posts.some(o => o.slug === p.slug)).map(p => `blog/posts/${p.slug}.md`);
-    // Going ahead would quietly take these pages off the site.
-    if (left.length) throw new Error(`these posts are in the repo but not published in the CMS: ${left.join(', ')}. Import and publish them there, or delete the files.`);
+    // Going ahead would quietly take these pages off the site. On the emulators there is no site to lose them from.
+    if (left.length && !cms.emulators) throw new Error(`these posts are in the repo but not published in the CMS: ${left.join(', ')}. Import and publish them there, or delete the files.`);
   }
   posts = newestFirst(posts);
   const moves = cms ? await cmsMoves(cms, posts) : {};

@@ -60,7 +60,11 @@ fetched from Firebase while someone reads.
 3. **Preview** saves the post and opens it in a new tab as the site will show it, at computer or phone size.
 4. **Publish.** "Before publishing" lists what must be fixed first. The site changes in a minute or two.
 
-A list of eight or more short items, such as words to draw, shows as tiles. Changing a published post's slug leaves a
+A list of eight or more short items, such as words to draw, shows as tiles. **Word generator** in the panel adds a random
+word picker with a timer above the first section, made from those lists. Links from a post to our games are tagged with the
+post's slug, so the games' numbers show which posts bring players.
+
+Changing a published post's slug leaves a
 permanent redirect. Unpublishing takes the post off the site, the sitemap and the feed, and keeps it as a draft.
 
 ### Setting it up, once
@@ -99,8 +103,8 @@ cover: jollof rice, danfo, owambe, dramatic slap
 ---
 ```
 
-The file name is the slug. `product` is one of `PRODUCTS` in `tools/render.mjs`. Optional: `updated`, `image`, `imageAlt` and
-`draft: true`. A YouTube link on a line of its own shows as the video. `> [!NOTE]`, `> [!TIP]` and `> [!WARNING]` start a box.
+The file name is the slug. `product` is one of `PRODUCTS` in `tools/render.mjs`. Optional: `updated`, `image`, `imageAlt`,
+`generator: true` and `draft: true`. A YouTube link on a line of its own shows as the video. `> [!NOTE]`, `> [!TIP]` and `> [!WARNING]` start a box.
 
 ### Working on the blog
 

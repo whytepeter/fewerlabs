@@ -56,7 +56,7 @@ test('finds uploaded pictures once each', () => {
 });
 
 test('a YouTube link on its own line is the video; anywhere else it stays a link', () => {
-  const page = body => postPage({ ...post, body }, [post], site).match(/<article class="post">\n([\s\S]*?)<section|<article class="post">\n([\s\S]*?)<\/article>/)[0];
+  const page = body => postPage({ ...post, body }, [post], site).match(/<article class="post"[\s\S]*?<\/article>/)[0];
   for (const link of ['https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42', 'https://youtu.be/dQw4w9WgXcQ', 'https://youtube.com/shorts/dQw4w9WgXcQ'])
     assert.match(page(`Hi\n\n${link}\n\nBye`), /<div class="video"><iframe src="https:\/\/www\.youtube-nocookie\.com\/embed\/dQw4w9WgXcQ\?rel=0" title="YouTube video" loading="lazy"/);
   for (const text of ['See https://youtu.be/dQw4w9WgXcQ', '[this](https://youtu.be/dQw4w9WgXcQ)', 'https://youtu.be.example.com/dQw4w9WgXcQ', 'https://youtu.be/short'])
@@ -68,4 +68,19 @@ test('notes, tips and warnings are boxes; other quotes stay quotes', () => {
   assert.match(page('> [!TIP]\n>\n> Use **two**\n>\n> - or three'), /<div class="callout tip" role="note"><p class="callout-name">Tip<\/p>\n<p>Use <strong>two<\/strong><\/p>\n<ul>/);
   assert.match(page('> [!NOTE]\n> Same line'), /Note<\/p>\n<p>Same line<\/p>/);
   assert.match(page('> Just said'), /<blockquote>\n<p>Just said<\/p>/);
+});
+
+test('the word generator goes above the first section and needs a word list', () => {
+  const list = Array.from({ length: 8 }, (_, i) => `- word ${i}`).join('\n');
+  const made = { ...post, generator: 'true', body: `Hi\n\n## Food\n\n${list}` };
+  assert.deepEqual(check(made), []);
+  assert.match(postPage(made, [made], site), /<section class="gen"[\s\S]*DOMContentLoaded[\s\S]*<h2 id="food">/);
+  assert.match(check({ ...made, body: 'Hi\n\n## Food\n\n- one' })[0], /word generator needs/);
+  assert.match(check({ ...made, body: list })[0], /word generator needs/);
+});
+
+test('links to our games say which post they are in', () => {
+  const html = postPage({ ...post, body: '[Play](https://www.drawam.app/daily) [out](https://example.com/)' }, [post], site);
+  assert.match(html, /href="https:\/\/www\.drawam\.app\/daily\?utm_source=fewerlabs&amp;utm_medium=blog&amp;utm_campaign=a-test"/);
+  assert.match(html, /href="https:\/\/example\.com\/"/);
 });

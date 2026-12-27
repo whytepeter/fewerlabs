@@ -12,7 +12,7 @@ const need = (value, msg) => { if (value == null) throw new Error(msg); return v
 
 // What a post can promote, set with `product:` in its front matter.
 export const PRODUCTS = {
-  'draw-am': { name: 'Draw Am', url: 'https://www.drawam.app/', art: '/art/draw-am.webp', line: 'Draw and guess with your friends. Share a link and start; there’s no sign-up.', cta: 'Play Draw Am' },
+  'draw-am': { name: 'Draw Am', url: 'https://www.drawam.app/', art: '/art/draw-am.webp', line: 'Draw and guess with your friends. Share a link and start; there’s no sign-up.', cta: 'Play Draw Am', solo: ['https://www.drawam.app/daily', 'On your own? Draw today’s word'], room: ['Rather draw?', 'Open a Draw Am room', 'on your phones. It picks the words and keeps score.'] },
   'street-clash': { name: 'Street Clash', url: 'https://streetclash.fewerlabs.dev/', art: '/art/street-clash.webp', line: 'Jetpack gunfights on Lagos streets, with other players.', cta: 'Play Street Clash' },
   'deep-dive': { name: 'Deep Dive', url: 'https://deepdive.fewerlabs.dev/', art: '/media/deep-dive.webp', line: 'Dive a darkening trench with one button.', cta: 'Play Deep Dive' },
   ripple: { name: 'Ripple', url: 'https://ripple.fewerlabs.dev/', art: '/media/ripple.webp', line: 'Tap ripples to push paper boats home. A calm puzzle.', cta: 'Play Ripple' },
@@ -25,7 +25,7 @@ export const PRODUCTS = {
 };
 
 /** The fields a post has, besides its slug. All are strings; an unused one is ''. */
-export const FIELDS = ['title', 'description', 'date', 'updated', 'product', 'image', 'imageAlt', 'phrase', 'cover', 'body'];
+export const FIELDS = ['title', 'description', 'date', 'updated', 'product', 'image', 'imageAlt', 'phrase', 'cover', 'generator', 'body'];
 /** Where pictures uploaded in the admin are served. The build copies them there from Firebase Storage. */
 export const PICTURES = '/blog/img/';
 
@@ -50,6 +50,10 @@ export function check(p) {
   if (p.updated && !realDate(p.updated)) errors.push('The updated date must be YYYY-MM-DD.');
   if (realDate(p.date) && realDate(p.updated) && p.updated < p.date) errors.push('The updated date is before the post\u2019s date.');
   if (!p.body.trim()) errors.push('Write the post.');
+  else if (p.generator === 'true') {
+    const tokens = marked.lexer(p.body), first = tokens.findIndex(t => t.type === 'heading' && t.depth === 2);
+    if (first < 0 || !tokens.slice(first).some(t => t.type === 'list' && isWords(t))) errors.push('The word generator needs a heading with a list of eight or more short words under it.');
+  }
   if (p.product && !Object.hasOwn(PRODUCTS, p.product)) errors.push(`There is no product called "${p.product}".`);
   if (p.image && (!/^\/[\w./-]+\.(png|jpe?g|webp)$/.test(p.image) || p.image.includes('..'))) errors.push('The share picture must be a picture on this site, like /og.png.');
   return errors;
@@ -75,7 +79,9 @@ export const newestFirst = posts => [...posts].sort((a, b) => b.date.localeCompa
 let used; // heading ids on the page being built
 let toc; // its ## headings
 let sizeOf; // gives a picture's { width, height }, so the page keeps its place while it loads
+let slugNow; // its address
 const idOf = text => text.toLowerCase().replace(/<[^>]+>|&[^;]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const isWords = list => !list.ordered && list.items.length >= 8 && list.items.every(i => i.text.length <= 26 && !i.text.includes('\n'));
 const renderer = {
   heading({ tokens, depth }) {
     const html = this.parser.parseInline(tokens);
@@ -88,7 +94,7 @@ const renderer = {
   },
   // Eight or more short items, such as a word list, sit side by side as tiles instead of one long column.
   list(token) {
-    if (token.ordered || token.items.length < 8 || token.items.some(i => i.text.length > 26 || i.text.includes('\n'))) return false;
+    if (!isWords(token)) return false;
     return `<ul class="words">\n${token.items.map(i => this.listitem(i)).join('')}</ul>\n`;
   },
   // A YouTube link on a line of its own becomes the video. It loads only when the reader gets near it.
@@ -106,6 +112,9 @@ const renderer = {
     const name = found[1][0] + found[1].slice(1).toLowerCase();
     return `<div class="callout ${name.toLowerCase()}" role="note"><p class="callout-name">${name}</p>\n${this.parser.parse([...(left.length ? [{ ...first, tokens: left }] : []), ...rest])}</div>\n`;
   },
+  link({ href, tokens }) {
+    return `<a href="${from(esc(href), slugNow)}">${this.parser.parseInline(tokens)}</a>`;
+  },
   image({ href, text }) {
     const { width, height } = sizeOf(href);
     return `<img src="${esc(href)}" alt="${esc(text)}" width="${width}" height="${height}" loading="lazy" />`;
@@ -120,6 +129,95 @@ export const frameOf = home => ({
   logo: need(home.match(/  <svg width="0" height="0"[\s\S]*?<\/svg>\n/)?.[0], 'no logo symbol in index.html'),
   footer: need(home.match(/  <footer>[\s\S]*?<\/footer>\n/)?.[0], 'no footer in index.html'),
 });
+
+/** The bar that fills as you read, and the current section in the contents list. It ends where the article ends. */
+const reading = `  <div class="progress" aria-hidden="true"></div>
+  <script>
+    {
+      const post = document.querySelector('.post'), bar = document.querySelector('.progress');
+      const heads = [...post.querySelectorAll('h2[id]')], links = [...document.querySelectorAll('.toc a')];
+      let due = 0;
+      const draw = () => {
+        due = 0;
+        const end = post.getBoundingClientRect().bottom + scrollY - innerHeight;
+        bar.style.transform = \`scaleX(\${end > 0 ? Math.min(1, Math.max(0, scrollY / end)) : 1})\`;
+        const now = heads.filter(h => h.getBoundingClientRect().top < innerHeight * 0.35).pop();
+        for (const a of links) a.hash === '#' + now?.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+      };
+      const ask = () => { due ||= requestAnimationFrame(draw); };
+      addEventListener('scroll', ask, { passive: true });
+      addEventListener('resize', ask);
+      addEventListener('load', ask);
+      draw();
+    }
+  </script>
+`;
+
+/** Runs in the reader's browser. The build writes it into the page as it is here; the preview calls it. */
+export function runGenerator() {
+  const box = document.querySelector('.gen'), $ = c => box.querySelector('.gen-' + c), word = $('word'), time = $('time');
+  const decks = { All: [] };
+  for (const list of document.querySelectorAll('.post .words')) {
+    let h = list;
+    while (h && h.tagName !== 'H2') h = h.previousElementSibling;
+    const words = [...list.children].map(li => li.textContent.trim());
+    if (h) (decks[h.textContent] ??= []).push(...words);
+    decks.All.push(...words);
+  }
+  let pick = 'All', left = [], now = '', hidden = false, clock = 0;
+  const show = () => { word.textContent = hidden ? 'Hidden. Tap to show' : now; word.classList.toggle('off', hidden); };
+  const stop = text => { clearInterval(clock); clock = 0; time.textContent = text; };
+  const next = () => {
+    if (!left.length) left = decks[pick].filter(w => w !== now).sort(() => Math.random() - 0.5);
+    now = left.pop();
+    hidden = false;
+    stop('Start 75 seconds');
+    show();
+  };
+  for (const name of Object.keys(decks)) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = name;
+    b.setAttribute('aria-pressed', name === pick);
+    b.onclick = () => {
+      pick = name;
+      left = [];
+      now = '';
+      for (const x of $('picks').children) x.setAttribute('aria-pressed', x === b);
+      next();
+    };
+    $('picks').append(b);
+  }
+  word.onclick = () => { hidden = !hidden; show(); };
+  $('next').onclick = next;
+  $('print').onclick = () => print();
+  time.onclick = () => {
+    if (clock) return stop('Start 75 seconds');
+    const end = Date.now() + 75000;
+    const tick = () => {
+      const s = Math.ceil((end - Date.now()) / 1000);
+      if (s > 0) time.textContent = s + ' seconds. Stop';
+      else { stop('Time! Start again'); hidden = false; show(); navigator.vibrate?.(400); }
+    };
+    clock = setInterval(tick, 250);
+    hidden = true;
+    show();
+    tick();
+  };
+  next();
+  box.hidden = false;
+}
+
+/** `generator: true`: random words from the post's own word lists, with a timer. Without scripts the lists still work. */
+const generator = (product, slug) => `<section class="gen" aria-label="Random word generator" hidden>
+  <div class="gen-picks" role="group" aria-label="Kind of word"></div>
+  <button class="gen-word" type="button" aria-live="polite" title="Tap to hide or show the word"></button>
+  <div class="gen-row"><button class="gen-next" type="button">New word</button><button class="gen-time" type="button">Start 75 seconds</button><button class="gen-print" type="button">Print the list</button></div>
+${product?.room ? `  <p>${product.room[0]} <a href="${from(product.url, slug)}">${product.room[1]}</a> ${product.room[2]}</p>\n` : ''}${product?.solo ? `  <p><a href="${from(product.solo[0], slug)}">${product.solo[1]}</a></p>\n` : ''}</section>
+<script>
+  addEventListener('DOMContentLoaded', ${runGenerator});
+</script>
+`;
 
 const shell = ({ frame, path, title, description, image, size, imageAlt, type = 'website', extra = '', data, head, body, wide = false }) => `<!doctype html>
 <html lang="en">
@@ -176,17 +274,19 @@ ${body}
     </div>
   </main>
 
-${frame.footer}</body>
+${frame.footer}${type === 'article' ? reading : ''}</body>
 </html>
 `;
 
 const org = { '@type': 'Organization', '@id': `${SITE}/#org`, name: 'Fewer Labs', url: `${SITE}/`, logo: `${SITE}/icon-512.png` };
 
-const promo = p => `        <aside class="promo">
+/** Our own links say which post sent the player, so the game's numbers can show which posts work. */
+const from = (url, slug) => /^https:\/\/([a-z]+\.)?(drawam\.app|fewerlabs\.dev)\//.test(url) ? `${url}?utm_source=fewerlabs&amp;utm_medium=blog&amp;utm_campaign=${slug}` : url;
+const promo = (p, slug) => `        <aside class="promo">
 ${p.art ? `          <img src="${p.art}" alt="${p.name}" width="${sizeOf(p.art).width}" height="${sizeOf(p.art).height}" loading="lazy" />\n` : ''}          <div>
             <p class="promo-name">${p.name}</p>
             <p>${p.line}</p>
-            <a class="btn solid" href="${p.url}">${p.cta}</a>
+            <a class="btn solid" href="${from(p.url, slug)}">${p.cta}</a>${p.solo ? `\n            <a class="solo" href="${from(p.solo[0], slug)}">${p.solo[1]}</a>` : ''}
           </div>
         </aside>
 `;
@@ -200,10 +300,10 @@ const card = p => `          <li><a href="/blog/${p.slug}">
             <small>${when(p)}</small>
           </a></li>
 `;
-const newest = p => `        <a class="newest" href="/blog/${p.slug}">
-          ${picture(p, '(max-width: 860px) 90vw, 600px', '', true)}
+const newest = (p, h = 'h2', first = true) => `        <a class="newest" href="/blog/${p.slug}">
+          ${picture(p, '(max-width: 860px) 90vw, 600px', '', first)}
           <div>
-            <h2>${esc(p.title)}</h2>
+            <${h}>${esc(p.title)}</${h}>
             <p>${esc(p.description)}</p>
             <small>${when(p)}</small>
           </div>
@@ -232,7 +332,10 @@ export function postPage(p, posts, { frame, sizeOf: measure }) {
   const product = PRODUCTS[p.product];
   used = new Set(['doc', 'logo', 'more', 'contents']);
   toc = [];
-  const html = markdown.parse(p.body);
+  slugNow = p.slug;
+  let html = markdown.parse(p.body);
+  const wordCount = html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+  if (p.generator === 'true') html = html.replace('<h2', () => `${generator(product, p.slug)}<h2`);
   const contents = toc.length < 4 ? '' : `        <nav class="toc" aria-labelledby="contents"><h2 id="contents">In this post</h2>
           <ol>
 ${toc.map(h => `            <li><a href="#${h.id}">${h.html.replace(/<[^>]+>/g, '')}</a></li>\n`).join('')}          </ol>
@@ -244,7 +347,7 @@ ${toc.map(h => `            <li><a href="#${h.id}">${h.html.replace(/<[^>]+>/g, 
     extra: `  <meta property="article:published_time" content="${p.date}" />\n  <meta property="article:modified_time" content="${p.updated}" />\n`,
     data: { '@context': 'https://schema.org', '@graph': [
       { '@type': 'BlogPosting', headline: p.title, description: p.description, datePublished: p.date, dateModified: p.updated,
-        image: { '@type': 'ImageObject', url: SITE + p.picture, ...p.size }, wordCount: html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length,
+        image: { '@type': 'ImageObject', url: SITE + p.picture, ...p.size }, wordCount,
         mainEntityOfPage: SITE + path, author: org, publisher: { '@id': org['@id'] }, inLanguage: 'en',
         ...(product && { about: { '@type': 'Thing', name: product.name, url: product.url } }) },
       { '@type': 'BreadcrumbList', itemListElement: [['Home', `${SITE}/`], ['Blog', `${SITE}/blog`], [p.title, SITE + path]]
@@ -254,9 +357,9 @@ ${toc.map(h => `            <li><a href="#${h.id}">${h.html.replace(/<[^>]+>/g, 
         <h1>${esc(p.title)}</h1>
         <p>By <a href="/about">Fewer Labs</a>, <time datetime="${p.updated}">${p.updated === p.date ? '' : 'updated '}${niceDate(p.updated)}</time>, ${p.minutes} min read</p>`,
     body: `      <div class="cover">${picture(p, '(max-width: 1100px) 90vw, 976px', p.alt, true)}</div>
-      <div class="doc-in wide read${contents ? '' : ' plain'}">
-${contents}        <article class="post">
-${html}${product ? promo(product) : ''}        </article>
+      <div class="doc-in wide read${contents ? '' : ' plain'}${p.generator === 'true' ? ' tool' : ''}">
+${contents}        <article class="post"${product ? ` data-print="${esc(`${product.name}: ${new URL(product.url).host}`)}"` : ''}>
+${html}${product ? promo(product, p.slug) : ''}        </article>
       </div>
 ${more.length ? `      <nav class="doc-in wide more" aria-labelledby="more"><h2 id="more">Read next</h2>
         <ul class="posts">
@@ -294,8 +397,8 @@ export function homePage(home, posts) {
     <section class="latest" aria-labelledby="l-h">
       <div class="wrap">
         <h2 id="l-h">From the blog</h2>
-        <ul class="posts">
-${posts.slice(0, 3).map(card).join('')}        </ul>
+${posts.length === 1 ? newest(posts[0], 'h3', false).trimEnd() : `        <ul class="posts">
+${posts.slice(0, 3).map(card).join('')}        </ul>`}
       </div>
     </section>
     ` : ''}<!-- /posts -->`);

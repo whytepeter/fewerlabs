@@ -76,7 +76,7 @@ const day = () => new Date().toISOString().slice(0, 10);
 /** The `updated` date to publish with: it moves only when readers would see different words or pictures. */
 export function updatedFor(post, live, today = day()) {
   if (!live) return post.updated;
-  const words = p => JSON.stringify([p.title, p.description, p.image, p.body].map(s => s.replace(/\s+/g, ' ').trim()));
+  const words = p => JSON.stringify([p.title, p.description, p.image, p.generator ?? '', p.body].map(s => s.replace(/\s+/g, ' ').trim()));
   if (words(post) === words(live)) return live.updated;
   return today > post.date ? today : '';
 }
